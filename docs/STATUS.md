@@ -3,7 +3,7 @@
 Sist oppdatert: 19.12.2026, etter økt 1.
 
 ## Kort fortalt
-Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Ingenting er pushet til GitHub.
+Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Koden ligger på GitHub i spillsnooker/treningsapp.
 
 ## Gjort i økt 1
 - Dokumentene kopiert inn: `CLAUDE.md`, og i `docs/` kravspesifikasjonen, øvelsesbanken og statusnotatet fra 19.12.
@@ -28,7 +28,7 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - Legge inn anon-nøkkelen i `.env.local` og teste innlogging mot ekte Supabase.
 - I Supabase: sette Site URL og tillatte lenker (`http://localhost:5173`, `https://app.spillsnooker.no`).
 - Brevo som SMTP for innloggingslenker. Supabase sin innebygde e-post tåler bare et par e-poster i timen og er ikke til bruk med ekte spillere.
-- GitHub: opprette `spillsnooker/treningsapp` og pushe, etter at du har sett hva som går ut.
+- GitHub Pages med `app.spillsnooker.no`: publisering fra repoet og DNS hos domene.no.
 - Fra spesifikasjonen, men ikke i økt 1: innlogging med Google, eksport og sletting av konto (krever en Edge Function), automatisk sletting etter 24 måneder, de 12 øvelsene i banken (økt 3), lagring av bilder.
 
 ## Innlogging mot Supabase 19.12.2026
@@ -39,6 +39,12 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - Appen viser nå en norsk melding når lenken ikke virker. Prøvd i nettleserpanelet: «Innloggingslenken er brukt eller utløpt …» når Supabase melder at lenken er brukt eller utløpt, og «Lenken må åpnes i samme nettleser som du ba om den i …» når lenken åpnes i en annen nettleser. (supabase-js ser bort fra koden uten å melde feil i det siste tilfellet, så appen sjekker det selv.)
 - **Viktig:** lenken virker bare i den nettleseren som ba om den (PKCE). Ber spilleren om lenken på PC og åpner den på telefonen, feiler innloggingen. Forslag til senere økt: vise også koden på 8 siffer i e-posten og la spilleren skrive den inn i appen. Da virker det på tvers av enheter.
 - Når appen flyttes til `app.spillsnooker.no`, må Site URL endres i `config.jsonc` og sendes på nytt.
+
+## GitHub 19.12.2026
+- Repoet https://github.com/spillsnooker/treningsapp er opprettet som **offentlig** (Roger valgte det, fordi GitHub Pages bare er gratis for offentlige repoer). `main` er pushet: 12 commits og 35 filer.
+- Kontrollert før push: ingen nøkler, tokens, passord eller `.env`-filer i noen commit.
+- Gjenopprettingskontakten for Gmail-kontoen er fjernet fra statusnotatet i hele historikken før push (Roger valgte det). Den gamle historikken er slettet lokalt.
+- GitHub CLI (`gh`) er installert og logget inn som rogerstrand147. Innloggingen fornyes automatisk.
 
 ## Avgjort av Roger 19.12.2026
 1. **Spillere som har sagt nei til navn:** verifiserte turneringsbreaks vises uten navn («Spiller i <klubb>»). På treningslistene og timelista vises de ikke. Slik det er bygd.
@@ -57,4 +63,4 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 1. ~~Logge inn i Supabase CLI og koble til prosjektet.~~ Gjort 19.12.
 2. ~~Anon-nøkkelen og tillatte lenker.~~ Gjort 19.12.
 3. ~~Åpne testlenken.~~ Gjort 19.12. Kontoen spillsnooker.app@gmail.com finnes nå i appen. Den kan beholdes som testkonto eller slettes i Supabase under Authentication → Users.
-4. **GitHub:** opprett `spillsnooker/treningsapp` (tomt, privat eller offentlig etter ønske), eller installer `gh` så jeg kan gjøre det. Ingen push før du har sett lista.
+4. ~~GitHub.~~ Gjort 19.12: https://github.com/spillsnooker/treningsapp (offentlig).
