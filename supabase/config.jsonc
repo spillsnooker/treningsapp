@@ -228,7 +228,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 30,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -271,16 +271,20 @@
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
-      // Use a production-ready SMTP server
-      // "smtp": {
-      //   "enabled": true,
-      //   "host": "smtp.sendgrid.net",
-      //   "port": 587,
-      //   "user": "apikey",
-      //   "pass": "env(SENDGRID_API_KEY)",
-      //   "admin_email": "admin@email.com",
-      //   "sender_name": "Admin"
-      // },
+      // Brevo som SMTP (satt opp 19.12.2026). Passordet (SMTP-nøkkelen fra Brevo) står aldri her:
+      // det ligger i Supabase (Authentication → Emails → SMTP Settings). CLI-en krever feltet, så det
+      // peker på en miljøvariabel. `config diff` virker uten den. Ikke kjør `config push` uten at
+      // SUPABASE_AUTH_SMTP_PASS er satt, ellers kan passordet i Supabase bli overskrevet.
+      // Avsender bør flyttes til en adresse på spillsnooker.no når domenet er godkjent i Brevo.
+      "smtp": {
+        "enabled": true,
+        "host": "smtp-relay.brevo.com",
+        "port": 587,
+        "user": "c98d6a001@smtp-brevo.com",
+        "pass": "env(SUPABASE_AUTH_SMTP_PASS)",
+        "admin_email": "spillsnooker.app@gmail.com",
+        "sender_name": "Treningsappen – spillsnooker.no"
+      },
 
       // Uncomment to customize email template
       // "template": {
