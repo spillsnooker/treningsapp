@@ -1,6 +1,6 @@
 # Status – treningsappen
 
-Sist oppdatert: 19.12.2026, økt 3 (sendt til Supabase, delvis prøvd innlogget).
+Sist oppdatert: 19.12.2026, økt 4 (topplister i appen sendt til Supabase og prøvd innlogget).
 
 ## Kort fortalt
 Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Koden ligger på GitHub i spillsnooker/treningsapp.
@@ -115,9 +115,25 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - GitHub Pages med `app.spillsnooker.no`: publisering fra repoet og DNS hos domene.no.
 - Fra spesifikasjonen, men ikke i økt 1: innlogging med Google, eksport og sletting av konto (krever en Edge Function), automatisk sletting etter 24 måneder, de 12 øvelsene i banken (økt 3), lagring av bilder.
 
-## Til økt 4 (bestemt av Roger 19.12.2026)
-- **Usikker dato på gamle breaks:** i «Logg break» skal spilleren kunne merke at datoen er usikker, for eksempel med «Bare år» for et gammelt rekordbreak (Roger har 72 fra 2013 eller 2014). Breaket skal telle som personlig rekord, og datoen skal vises som «ca. 2013» og ikke som en eksakt dag. Krever en ny kolonne i `breaks` (migrasjon) og at visningene og skjermene tar hensyn til den.
-- **«Nye personlige rekorder denne måneden»** i samlet aktivitet og månedsbrevet skal regnes etter datoen på breaket, ikke etter når det ble ført inn. Ellers teller et gammelt break som ny rekord den måneden det legges inn. Det skal dekkes av en test.
+## Økt 4 – 19.12.2026
+**Gjort**
+- Migrasjon `20261219190000_okt4_topplister.sql`, **sendt til Supabase 19.12** etter godkjenning. Sjekken med to testkontoer: 17 av 17 OK. Den sjekker nå også at besøkende kan lese de nye visningene.
+  - **Usikker dato** (bestemt av Roger): kolonnen `break_date_precision` ('dag' eller 'aar'). Med bare år lagres 1. januar, og appen viser «ca. 2013». Breaket teller i personlige rekorder, men aldri på månedslistene.
+  - **Topplister med ett beste break per spiller,** regnet ut i databasen: `leaderboard_tournament_best` (per sesong og «alltid», bare verifiserte, uten navn uten ja) og `leaderboard_training_best` (per måned, bare ja til navn). `leaderboard_training_hours` har fått `is_me`. `is_me` er sann bare for den innloggede spillerens egen rad. Ingen spiller-ID forlater databasen.
+  - Klubb på lista = klubben i spillerens profil (for CueScore-breaks uten konto: klubben på breaket).
+- 13 nye tester i `tests/db/okt4.test.ts`, 98 til sammen, alle grønne. Testet blant annet at et gammelt break ført inn nå ikke teller som ny rekord denne måneden.
+- Skjermer: ny fane **Toppliste** etter skisse 6 (Meg / Min klubb / Annen klubb / Norge, fanene Turnering, Trening og Timer, sesong eller gjennom tidene, samlet aktivitet for samme utvalg). Valgene huskes på enheten. «Logg break» har fått «Jeg husker bare året». Hjem og Profil viser «ca. 2013».
+
+**Prøvd innlogget 19.12 (testkontoen)**
+- Logget 47 i dag og 72 med bare året 2013. Meldingen ble «Rekordbreaket ditt er registrert. Forrige rekord var 47.» Hjem viste 47 som beste i desember og 72 «ca. 2013» som personlig rekord.
+- Topplista, Trening, Norge: uten navn stod det at du ikke er med og hvor du endrer det. Med navn slått på midlertidig: «Test Testesen (deg)» med egen bakgrunn. «Meg» viste 47, ikke 72 fra 2013. Samlet aktivitet viste 0 nye rekorder, som er riktig.
+- Ryddet etterpå: navnet slått av igjen og de to testbreakene slettet. Rogers eget break (72, 1.6.2015) er urørt.
+
+**Gjenstår i økt 4**
+- Topplister på spillsnooker.no. Nettsiden ligger i et annet repo og endres bare når Roger ber om det. Forslag: på nettsiden bare «Norge» og «Velg klubb», fordi besøkende ikke er logget inn.
+- «Er dette deg?» ved anonyme turneringsbreaks hører sammen med CueScore-ID i økt 5.
+- Breaks kan ikke endres i appen, bare slettes. Vil Roger endre 72-breaket til «ca. 2015», må det slettes og føres på nytt.
+- Usikkert: et break med bare år i inneværende år lagres 1. januar og kan regnes som ny rekord i januar i samlet aktivitet. Liten risiko, ikke rettet.
 
 ## Innlogging mot Supabase 19.12.2026
 - Den offentlige nøkkelen (publishable) er hentet med CLI og ligger i `.env.local`. Ingen hemmelige nøkler er skrevet ut eller lagret.
