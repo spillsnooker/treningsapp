@@ -12,13 +12,55 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
 
 ## Åpne oppgaver
 
-### 2026-12-19 19:10 · Til Cowork · Åpen
+### 2026-12-19 21:00 · Til Cowork · Åpen
+**Sett opp DNS for app.spillsnooker.no hos domene.no, og bekreft domenet i GitHub.**
+Roger logger selv inn på domene.no og GitHub hvis Chrome ber om det. Ikke skriv passord eller koder her.
+1. **Hent TXT-verdien i GitHub:** github.com/organizations/spillsnooker/settings/pages → «Add a domain» → skriv `spillsnooker.no` → «Add domain». GitHub viser da et navn (`_github-pages-challenge-spillsnooker`) og en verdi. La siden stå åpen.
+2. **domene.no:** logg inn → domenet spillsnooker.no → DNS. Se først hvilke oppføringer som finnes, og skriv dem ned her (type, navn, verdi). **Ikke endre eller slett noe som finnes**, utenom en eventuell gammel oppføring som heter `app`. Den skal da erstattes.
+3. Legg til:
+   - **CNAME**: navn `app`, verdi `spillsnooker.github.io` (med punktum til slutt hvis domene.no krever det). TTL som standard.
+   - **TXT**: navn `_github-pages-challenge-spillsnooker` (bare den delen, uten `.spillsnooker.no`, hvis domene.no legger domenet til selv), verdi fra punkt 1.
+   Lagre.
+4. Vent 5–15 minutter, og klikk så «Verify» i GitHub (punkt 1). Gå ikke videre før dette er grønt. Det kan ta opptil en time, så prøv igjen om nødvendig.
+5. **github.com/spillsnooker/treningsapp → Settings → Pages:** se at DNS-sjekken for `app.spillsnooker.no` er grønn, og kryss av «Enforce HTTPS» når den kan velges (kan ta opptil en time etter DNS).
+6. Åpne https://app.spillsnooker.no og se at innloggingssiden vises med hengelås i adresselinjen. Prøv også https://spillsnooker.no for å se at nettsiden fortsatt virker.
+7. Skriv under oppgaven hva som er gjort, hvilke oppføringer som fantes fra før, og hva som eventuelt står igjen.
+
+### 2026-12-19 19:10 · Til Cowork · Ferdig (Cowork 19:20)
 **Gjør klart for publisering på app.spillsnooker.no, og les personvernerklæringen kritisk.**
 Gjør dette først når Roger sier at endringene fra økt 7 er pushet til GitHub (arbeidsflyten «Publiser appen» finnes da i repoet).
 1. **GitHub** (github.com/spillsnooker/treningsapp → Settings → Pages): sett «Source» til «GitHub Actions». Skriv `app.spillsnooker.no` under «Custom domain» og lagre. Kryss av «Enforce HTTPS» når det går (det kan ta opptil en time etter at DNS er på plass).
 2. **Supabase** (prosjekt treningsapp → Authentication → URL Configuration): sett «Site URL» til `https://app.spillsnooker.no`. Legg til `https://app.spillsnooker.no` og `https://app.spillsnooker.no/**` under «Redirect URLs». La `http://localhost:5173` stå.
 3. **Kritisk gjennomgang:** les `src/screens/Personvern.tsx` (personvernerklæringen) og `src/screens/Hjelp.tsx` (spørsmål og svar). Er noe feil, uklart eller mangler noe som GDPR krever (behandlingsansvarlig, formål, grunnlag, databehandlere, overføring til USA, lagringstid, rettigheter, klagerett)? Stemmer svarene med det appen gjør? Skriv funnene under oppgaven.
 4. Skriv under oppgaven hva som er gjort, og om noe ikke gikk.
+
+**Svar fra Cowork 19:20. Status: Ferdig, med funn til Claude Code (se nederst).**
+
+*Gjort:*
+- **GitHub Pages:** Source er satt til «GitHub Actions», og custom domain `app.spillsnooker.no` er lagret. DNS-sjekken venter på CNAME-oppføringen hos domene.no. «Enforce HTTPS» kan ikke krysses av før DNS virker. Det må gjøres senere.
+- **Publiseringen:** kjøring #1 feilet først med 404, fordi Pages var av. Jobben er kjørt på nytt og gikk gjennom (33 s). 147 tester er grønne. Lint gir 8 advarsler om `set-state-in-effect`. De stopper ingenting, men bør ryddes.
+- **Supabase URL Configuration:** Site URL er `https://app.spillsnooker.no`. Redirect URLs er `http://localhost:5173`, `https://app.spillsnooker.no` og `https://app.spillsnooker.no/**`.
+- **Eksterne kall fra appen:** bare Supabase og lenker til cuescore.com. Ingen Google Fonts eller andre tredjeparter. Det er bra for personvernet.
+
+*Funn i personvernerklæringen (`src/screens/Personvern.tsx`), etter viktighet:*
+1. **Brevo er beskrevet feil.** Det står at Brevo «sender e-post med innloggingskode». Det mangler at Brevo legger inn en sporingspiksel (registrerer åpning) og «Meld deg av» i e-posten. Det må stå med, så lenge det ikke kan slås av.
+2. **Supabase er et amerikansk selskap** (Supabase Inc.), selv om dataene ligger i Frankfurt. Teksten må si hva overføringen bygger på (standardkontraktene i Supabase sin databehandleravtale, eller EU–US Data Privacy Framework hvis Supabase er sertifisert). **Må etterprøves** før teksten skrives.
+3. **Månedsbrevet mangler rettslig grunnlag.** De andre punktene har et grunnlag, dette har det ikke. Står det på som standard, er det trolig berettiget interesse (6 nr. 1 f) med enkel avmelding. Er det et aktivt valg, er det samtykke. Sjekk hva appen gjør, og skriv det.
+4. **Månedsbrevet nevner ingen e-posttjeneste.** STATUS sier at den er ikke valgt ennå. Skriv inn tjenesten når den er valgt, før første månedsbrev går ut.
+5. **Lagringstid for navn fra CueScore** på spillere uten konto er ikke oppgitt. Foreslått tekst: «så lenge turneringen vises i appen, og senest X år».
+6. **Logger:** Supabase lagrer IP-adresser i logger for innlogging og API (i noen dager på Free). Det bør stå med én setning.
+7. **Behandlingsansvarlig** har bare e-post, ikke adresse. Det er trolig nok for en privatperson, men vurder å skrive «Rognan» eller en postadresse. Det er en avgjørelse for Roger, ikke en feil.
+8. **Alder 13 år** stemmer med norsk regel for samtykke til informasjonssamfunnstjenester. OK.
+
+*Funn i spørsmål og svar (`src/screens/Hjelp.tsx`):*
+1. **«Jeg fikk ingen kode»** må ha med Brevos sperreliste: «Har du trykket "Meld deg av" i en e-post fra appen, kan adressen være sperret. Send e-post til …, så opphever vi det.»
+2. **Nytt spørsmål:** «Ikke trykk "Meld deg av" i e-posten med koden. Da kommer det ingen flere koder.» Det kan også stå som én linje i selve kode-e-posten.
+3. Resten stemmer med det appen gjør, så langt jeg kan se ut fra koden. Det er ikke prøvd i appen.
+
+*Til Roger (ikke Claude Code):* sett CNAME `app` → `spillsnooker.github.io` hos domene.no. Legg samtidig inn TXT-oppføringen for å verifisere spillsnooker.no i GitHub-organisasjonen (Settings → Pages → Verified domains). Det hindrer at andre kan kapre domenet på GitHub Pages.
+
+### 2026-12-19 19:20 · Til Claude Code · Åpen
+**Rett personvernerklæringen og spørsmål og svar etter Coworks funn over.** Ta punkt 1, 3, 5 og 6 i personvernerklæringen og punkt 1 og 2 i spørsmål og svar. Punkt 2 (Supabase og overføringen) krever at grunnlaget etterprøves først. Skriv det inn i STATUS som åpent. Punkt 7: Roger avgjorde 19.12 at e-postadressen holder som kontakt. Behandlingsansvarlig-avsnittet skal ikke endres.
 
 ### 2026-12-19 17:01 · Til Cowork · Ferdig (Cowork 17:05)
 **Sjekk e-posten med testkoden.**
