@@ -129,8 +129,10 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - Topplista, Trening, Norge: uten navn stod det at du ikke er med og hvor du endrer det. Med navn slått på midlertidig: «Test Testesen (deg)» med egen bakgrunn. «Meg» viste 47, ikke 72 fra 2013. Samlet aktivitet viste 0 nye rekorder, som er riktig.
 - Ryddet etterpå: navnet slått av igjen og de to testbreakene slettet. Rogers eget break (72, 1.6.2015) er urørt.
 
+- **spillsnooker.no:** ny side `topplister.html` i repoet `rogerstrand147/spillsnooker`, pushet 19.12 etter Rogers ja (commit 0f7b87b). Ren HTML uten bibliotek. Bryteren har bare Norge og Velg klubb, fordi besøkende ikke er logget inn. Leser de samme offentlige visningene med den offentlige nøkkelen. Prøvd lokalt mot ekte Supabase: alle faner og klubbvalg virker. Med falske rader i nettleseren ble HTML i navn vist som tekst, og en lenke som ikke går til cuescore.com ble ikke klikkbar. Siden er skjult for søkemotorer (`noindex`), står ikke i sitemap og er ikke lenket fra forsiden før appen lanseres.
+
 **Gjenstår i økt 4**
-- Topplister på spillsnooker.no. Nettsiden ligger i et annet repo og endres bare når Roger ber om det. Forslag: på nettsiden bare «Norge» og «Velg klubb», fordi besøkende ikke er logget inn.
+- **Ved lansering, på spillsnooker.no:** fjern `noindex` i `topplister.html`, legg siden i `sitemap.xml` og lenk til den fra forsiden. Bytt «Appen er under utvikling» med lenke til appen.
 - «Er dette deg?» ved anonyme turneringsbreaks hører sammen med CueScore-ID i økt 5.
 - Breaks kan ikke endres i appen, bare slettes. Vil Roger endre 72-breaket til «ca. 2015», må det slettes og føres på nytt.
 - Usikkert: et break med bare år i inneværende år lagres 1. januar og kan regnes som ny rekord i januar i samlet aktivitet. Liten risiko, ikke rettet.
