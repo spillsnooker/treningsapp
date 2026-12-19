@@ -126,10 +126,15 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 
 **Mobiltest i nettleseren (375 piksler bred, 19.12):** alle 12 skjermene uten vannrett rulling og uten feil. Sletteskjemaet åpner riktig (ikke sendt). Ikke testet på ekte telefoner.
 
+**Publisert 19.–20.12:** https://app.spillsnooker.no svarer over https (GitHub Pages, sertifikat fra Let's Encrypt). DNS er lagt inn av Cowork. Supabase har app-adressen som Site URL.
+- **Hendelse:** oppgaven til Cowork ba om å verifisere spillsnooker.no i GitHub-organisasjonen. Det tok domenet fra nettsiden i `rogerstrand147/spillsnooker`, og https://spillsnooker.no var nede i rundt 3 timer (ca. 21.00–00.10). Verifiseringen er fjernet. **Regel:** spillsnooker.no verifiseres ikke i organisasjonen så lenge nettsiden ligger under Rogers personlige konto. TXT-oppføringen `_github-pages-challenge-spillsnooker` kan slettes i cPanel.
+- Personvernerklæringen og spørsmål og svar er rettet etter Coworks gjennomgang (20.12).
+
 **Gjenstår før lansering**
-- Roger: DNS hos domene.no: CNAME `app` → `spillsnooker.github.io`.
-- Cowork (oppgave i BESKJEDER): GitHub Pages med eget domene, Supabase URL-er, kritisk lesing av personvernerklæringen.
-- Roger: lese personvernerklæringen. Den er et utkast, ikke juridisk vurdert.
+- Etterprøve grunnlaget for overføringen til Supabase Inc. (USA-selskap, data i Frankfurt): standardkontrakter i databehandleravtalen eller EU–US Data Privacy Framework. Skriv det inn i personvernerklæringen.
+- Etterprøve hvor lenge Supabase Free lagrer logger med IP-adresse (teksten sier nå «en kort periode»).
+- Roger: lese personvernerklæringen. Den er ikke juridisk vurdert.
+- Linje i kode-e-posten: «Ikke trykk Meld deg av, da får du ingen flere koder.» Malene må legges inn i Supabase på nytt.
 - Test på ekte iPhone og Android: logg inn med kode, legg på hjemskjermen, logg break og økt.
 - E-posttjeneste for månedsbrev, påminnelser og varsel om sletting. Deretter Edge Function og planlagte jobber for utsending, og `avmelding.html` på spillsnooker.no.
 - Personvernerklæring også på spillsnooker.no (krav i spesifikasjonen). Nettsiden endres bare når Roger ber om det.

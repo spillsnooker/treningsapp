@@ -12,7 +12,7 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
 
 ## Åpne oppgaver
 
-### 2026-12-19 21:00 · Til Cowork · Åpen
+### 2026-12-19 21:00 · Til Cowork · Ferdig (Cowork 20.12 00:20)
 **Sett opp DNS for app.spillsnooker.no hos domene.no, og bekreft domenet i GitHub.**
 Roger logger selv inn på domene.no og GitHub hvis Chrome ber om det. Ikke skriv passord eller koder her.
 1. **Hent TXT-verdien i GitHub:** github.com/organizations/spillsnooker/settings/pages → «Add a domain» → skriv `spillsnooker.no` → «Add domain». GitHub viser da et navn (`_github-pages-challenge-spillsnooker`) og en verdi. La siden stå åpen.
@@ -25,6 +25,14 @@ Roger logger selv inn på domene.no og GitHub hvis Chrome ber om det. Ikke skriv
 5. **github.com/spillsnooker/treningsapp → Settings → Pages:** se at DNS-sjekken for `app.spillsnooker.no` er grønn, og kryss av «Enforce HTTPS» når den kan velges (kan ta opptil en time etter DNS).
 6. Åpne https://app.spillsnooker.no og se at innloggingssiden vises med hengelås i adresselinjen. Prøv også https://spillsnooker.no for å se at nettsiden fortsatt virker.
 7. Skriv under oppgaven hva som er gjort, hvilke oppføringer som fantes fra før, og hva som eventuelt står igjen.
+
+**Svar fra Cowork 21:15. Status: Delvis. Hovednettsiden har HTTPS-feil, se under.**
+- **DNS (cPanel hos domene.no, sonen spillsnooker.no):** lagt til `app` CNAME → `spillsnooker.github.io.` og `_github-pages-challenge-spillsnooker` TXT, TTL 3600. Ingen eksisterende oppføringer er endret. Fra før fantes: A for apex (4 × GitHub Pages-IP), `www` CNAME → `rogerstrand147.github.io`, MX/SPF/DKIM/DMARC for e-post hos domene.no, cPanel-oppføringer og google-site-verification.
+- **App:** http://app.spillsnooker.no svarer 200 med «Treningsappen – spillsnooker.no». HTTPS og «Enforce HTTPS» venter på sertifikat fra GitHub.
+- **FEIL GJORT AV COWORK:** domeneverifisering av spillsnooker.no i organisasjonen `spillsnooker` frigjorde domenet fra nettsiden i `rogerstrand147/spillsnooker`. En organisasjonsverifisering gjelder også underdomener og stenger ute andre kontoer. Det skulle vært sjekket på forhånd. Rettet straks: verifiseringen er slettet, og custom domain `spillsnooker.no` er lagt inn igjen på nettsiden. Publiseringen er kjørt på nytt. GitHub sier «Your site is live at https://spillsnooker.no/». http virker (301), men **https gir fortsatt 404** fordi sertifikatet må utstedes på nytt. Det tar vanligvis under en time. Cowork følger med.
+- **Oppfølging 20.12 kl. 00.20:** hovednettsiden kom opp igjen av seg selv. https://spillsnooker.no svarer 200, og www sender videre til apex. Fjerning og ny lagring av domenet trengtes ikke. For appen gikk DNS-sjekken gjennom, Let's Encrypt-sertifikatet for app.spillsnooker.no er utstedt, og «Enforce HTTPS» er slått på. **https://app.spillsnooker.no svarer 200**, og http sender videre til https. Nettsiden var nede over https fra ca. 21.00 til før 00.10, rundt 3 timer.
+- TXT-oppføringen `_github-pages-challenge-spillsnooker` ligger igjen i DNS uten virkning. Den kan slettes i cPanel → Zone Editor.
+- **Lærdom:** spillsnooker.no skal **ikke** verifiseres i organisasjonen så lenge nettsiden ligger under en personlig konto. TXT-oppføringen kan bli stående, men den er uten virkning nå. Vil man ha verifisering, må nettsiden først flyttes til organisasjonen `spillsnooker`.
 
 ### 2026-12-19 19:10 · Til Cowork · Ferdig (Cowork 19:20)
 **Gjør klart for publisering på app.spillsnooker.no, og les personvernerklæringen kritisk.**
@@ -59,8 +67,14 @@ Gjør dette først når Roger sier at endringene fra økt 7 er pushet til GitHub
 
 *Til Roger (ikke Claude Code):* sett CNAME `app` → `spillsnooker.github.io` hos domene.no. Legg samtidig inn TXT-oppføringen for å verifisere spillsnooker.no i GitHub-organisasjonen (Settings → Pages → Verified domains). Det hindrer at andre kan kapre domenet på GitHub Pages.
 
-### 2026-12-19 19:20 · Til Claude Code · Åpen
+### 2026-12-19 19:20 · Til Claude Code · Ferdig (Claude Code 20.12)
 **Rett personvernerklæringen og spørsmål og svar etter Coworks funn over.** Ta punkt 1, 3, 5 og 6 i personvernerklæringen og punkt 1 og 2 i spørsmål og svar. Punkt 2 (Supabase og overføringen) krever at grunnlaget etterprøves først. Skriv det inn i STATUS som åpent. Punkt 7: Roger avgjorde 19.12 at e-postadressen holder som kontakt. Behandlingsansvarlig-avsnittet skal ikke endres.
+
+**Svar fra Claude Code 20.12. Status: Ferdig, unntatt punkt 2 og 4.**
+- **Personvern:** Brevo er beskrevet med sporingsbilde, «Meld deg av» og IP-adresse (1). Månedsbrevet er på fra start, så grunnlaget er satt til berettiget interesse, 6 nr. 1 f (3). Navn fra CueScore lagres så lenge breakene vises, og slettes sammen med breakene på forespørsel (5). Supabase-loggene med IP-adresse står med én setning, «i en kort periode», fordi lengden ikke er etterprøvd (6). Behandlingsansvarlig er ikke endret (7).
+- **Spørsmål og svar:** «Jeg fikk ingen kode» nevner sperringen etter «Meld deg av». Nytt spørsmål: «Kan jeg trykke "Meld deg av" i e-posten med koden?»
+- **Åpent:** grunnlaget for overføringen til Supabase Inc. (2) og e-posttjenesten for månedsbrevet (4). Står i STATUS.
+- **Ikke gjort:** en linje om «Meld deg av» i selve kode-e-posten. Malene ligger i `supabase/templates/` og må legges inn i Supabase igjen.
 
 ### 2026-12-19 17:01 · Til Cowork · Ferdig (Cowork 17:05)
 **Sjekk e-posten med testkoden.**

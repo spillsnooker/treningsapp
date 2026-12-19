@@ -1,6 +1,6 @@
 // Personvernerklæring. Vises både for innloggede og for den som ikke er logget inn.
 // Teksten skal stemme med det appen faktisk gjør. Endres appen, endres teksten.
-// Sist gjennomgått: 19.12.2026 (utkast fra økt 7, bør leses av Roger før lansering).
+// Sist gjennomgått: 20.12.2026 (rettet etter Coworks gjennomgang; overføringsgrunnlaget for Supabase må etterprøves).
 
 export const KONTAKT = 'spillsnooker.app@gmail.com'
 
@@ -8,7 +8,7 @@ export default function Personvern() {
   return (
     <article className="stabel tekstside">
       <h1 className="liten-tittel">Personvern</h1>
-      <p className="svak liten">Sist endret 19. desember 2026</p>
+      <p className="svak liten">Sist endret 20. desember 2026</p>
 
       <h2>Hvem er ansvarlig</h2>
       <p>Behandlingsansvarlig for treningsappen på spillsnooker.no er Roger André Strand. Spørsmål om personvern sendes til <a href={`mailto:${KONTAKT}`}>{KONTAKT}</a>. Appen er ikke et tilbud fra Norges Biljardforbund.</p>
@@ -28,7 +28,7 @@ export default function Personvern() {
         <li><strong>For å levere appen</strong> til deg: logge trening og break, regne ut rekorder og mål, sende påminnelser du har bedt om. Grunnlaget er avtalen med deg når du lager konto (personvernforordningen artikkel 6 nr. 1 b).</li>
         <li><strong>Navnet ditt på topplistene</strong> bare hvis du selv har valgt det. Det er aldri forhåndsvalgt, og du kan slå det av når som helst. Grunnlaget er samtykket ditt (artikkel 6 nr. 1 a).</li>
         <li><strong>Samlet aktivitet uten navn</strong>, for eksempel timer trent i Norge eller i en klubb denne måneden. Klubbtall vises bare når minst tre spillere har vært aktive. Grunnlaget er en berettiget interesse i å vise aktiviteten i snookermiljøet (artikkel 6 nr. 1 f).</li>
-        <li><strong>Månedsbrevet</strong> med dine egne tall. Du kan melde deg av med ett klikk i hvert brev eller under Profil.</li>
+        <li><strong>Månedsbrevet</strong> med dine egne tall fra forrige måned. Det er slått på når du lager konto, og du kan slå det av under Profil eller med ett klikk i hvert brev. Grunnlaget er en berettiget interesse i å gi deg oversikt over din egen trening (artikkel 6 nr. 1 f).</li>
       </ul>
 
       <h2>Hvem ser hva</h2>
@@ -40,12 +40,12 @@ export default function Personvern() {
       </ul>
 
       <h2>Resultater fra CueScore om spillere uten konto</h2>
-      <p>Appen henter offentlige resultater fra norske snookerturneringer i CueScore fra 2026: spillerens navn og spiller-ID i CueScore, klubben og breakene fra 25 og opp. Breakene vises på topplistene uten navn. Navnet lagres bare for at spilleren selv skal kunne koble kontoen sin til breakene. Grunnlaget er en berettiget interesse i å vise verifiserte resultater (artikkel 6 nr. 1 f). Vil du ikke at resultatene dine skal være med, send e-post til <a href={`mailto:${KONTAKT}`}>{KONTAKT}</a>.</p>
+      <p>Appen henter offentlige resultater fra norske snookerturneringer i CueScore fra 2026: spillerens navn og spiller-ID i CueScore, klubben og breakene fra 25 og opp. Breakene vises på topplistene uten navn. Navnet lagres bare for at spilleren selv skal kunne koble kontoen sin til breakene, og det lagres så lenge breakene vises i appen. Grunnlaget er en berettiget interesse i å vise verifiserte resultater (artikkel 6 nr. 1 f). Vil du ikke at resultatene dine skal være med, send e-post til <a href={`mailto:${KONTAKT}`}>{KONTAKT}</a>, så sletter vi navnet og breakene dine.</p>
 
       <h2>Hvem som behandler dataene for oss</h2>
       <ul>
-        <li><strong>Supabase</strong>: database, innlogging og lagring av bilder. Dataene ligger på servere i Frankfurt i EU.</li>
-        <li><strong>Brevo</strong>: sender e-post med innloggingskode. Selskapet holder til i Frankrike.</li>
+        <li><strong>Supabase</strong>: database, innlogging og lagring av bilder. Dataene ligger på servere i Frankfurt i EU. Supabase lagrer IP-adressen din i tekniske logger for innlogging og oppslag i en kort periode, for drift og sikkerhet.</li>
+        <li><strong>Brevo</strong> (Frankrike): sender e-posten med innloggingskode. Brevo legger inn et usynlig bilde som registrerer om e-posten blir åpnet, og en «Meld deg av»-lenke. Når e-posten åpnes, kan Brevo se tidspunktet og IP-adressen din. Vi bruker ikke dette til noe.</li>
         <li><strong>GitHub</strong> (USA): leverer filene appen består av. GitHub ser IP-adressen din når appen lastes, men ingen data du legger inn i appen. Overføringen bygger på EUs rammeverk for personvern mellom EU og USA.</li>
       </ul>
       <p>Appen bruker ikke informasjonskapsler til sporing eller annonser. Innloggingen og valgene dine lagres i nettleseren din.</p>
