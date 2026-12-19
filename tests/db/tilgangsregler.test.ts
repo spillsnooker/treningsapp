@@ -58,9 +58,8 @@ beforeAll(async () => {
   await as(db, user(BJORN), `insert into public.goals (user_id, goal_type, metric, target_value, period_start, period_end) values ($1, 'resultat', 'hoyeste_break', 100, '2026-08-01', '2027-07-31')`, [BJORN])
   await as(db, user(BJORN), `insert into public.reminders (user_id, category, remind_before) values ($1, 'NM', 'pameldingsfrist')`, [BJORN])
 
-  // Banken legges inn av eieren (migrasjon), ikke av spillere
-  bankOvelse = (await asOwner<{ id: string }>(db,
-    `insert into public.exercises (sharing, bank_number, name, measure_type) values ('bank', 1, 'Køføring langs baulklinja', 'treff_av_forsok') returning id`))[0].id
+  // Banken legges inn av migrasjonen, ikke av spillere
+  bankOvelse = (await asOwner<{ id: string }>(db, `select id from public.exercises where bank_number = 1`))[0].id
 
   // Anne: to treningsbreaks (andre er ny rekord), én økt
   await as(db, user(ANNE), `insert into public.breaks (user_id, points, break_date, kind, club_id) values ($1, 30, '2026-12-01', 'trening', $2)`, [ANNE, KLUBB1])
@@ -293,7 +292,8 @@ describe('Mål og påminnelser', () => {
 
 describe('Klubber og turneringer', () => {
   it('besøkende kan lese klubber og turneringer', async () => {
-    expect((await as(db, anon, `select name from public.clubs order by name`)).rows.length).toBe(2)
+    // De to testklubbene og de sju klubbene fra migrasjonen
+    expect((await as(db, anon, `select name from public.clubs order by name`)).rows.length).toBe(9)
     expect((await as(db, anon, `select * from public.tournaments`)).rows).toEqual([])
   })
 
