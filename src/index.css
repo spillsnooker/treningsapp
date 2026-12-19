@@ -1,0 +1,38 @@
+/* Grunnstil etter designsystemet «spillsnooker.no»: mørk bakgrunn, Inter,
+   lampe #E07A4D bare på hovedknapp og valgt tilstand, filt-lys #2FA86D på lenker og etiketter. */
+:root {
+  --bg: #0f1412;
+  --flate: #18201c;
+  --tekst: #e8ece9;
+  --tekst-svak: #a9b3ad;
+  --lampe: #e07a4d;
+  --filt: #2fa86d;
+  --gul: #e8c33d;
+  --feil: #ff8a80;
+  font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--tekst);
+  background: var(--bg);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--filt); }
+.side { max-width: 30rem; margin: 0 auto; padding: 3rem 1.25rem; }
+h1 { font-size: 1.75rem; margin: 0 0 1rem; }
+form { display: grid; gap: 0.5rem; margin: 1.5rem 0 1rem; }
+label { color: var(--filt); font-weight: 600; }
+input {
+  font: inherit; padding: 0.75rem; border-radius: 8px;
+  border: 1px solid #3a4540; background: var(--flate); color: var(--tekst);
+}
+button {
+  font: inherit; padding: 0.75rem 1rem; border-radius: 8px; cursor: pointer;
+  border: 1px solid #3a4540; background: var(--flate); color: var(--tekst);
+}
+.hovedknapp { background: var(--lampe); border-color: var(--lampe); color: #1a0f0a; font-weight: 600; }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 3px solid var(--filt); outline-offset: 2px; }
+.liten { color: var(--tekst-svak); font-size: 0.9rem; }
+.feil { color: var(--feil); }
