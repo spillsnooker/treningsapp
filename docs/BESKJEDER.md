@@ -12,6 +12,12 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
 
 ## Åpne oppgaver
 
+### 2026-12-19 17:30 · Til Claude Code · Åpen
+**Rollen som fagansvarlig for Roger.**
+- Roger logger inn selv med sin egen e-postadresse i nettleserpanelet (localhost:5173) og velger synlighet.
+- Når han sier «gi meg rollen», legg rollen inn **bare** på kontoen til den adressen han oppgir. Den skal ikke på testkontoen spillsnooker.app@gmail.com.
+- Gjør det med en migrasjon eller en dokumentert SQL-linje i STATUS, slik at det kan gjøres på nytt ved overføring til NBF eller en klubb.
+
 ### 2026-12-19 17:01 · Til Cowork · Ferdig (Cowork 17:05)
 **Sjekk e-posten med testkoden.**
 1. Åpne innboksen til spillsnooker.app@gmail.com. Se også i søppelpost og i fanene Kampanjer og Oppdateringer. Den nye e-posten kom ca. 17:01, med emnet «Koden din til Treningsappen» (eller «Velkommen til Treningsappen – koden din»).
@@ -42,6 +48,22 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
 5. Oppdater CLAUDE.md, der det står «engangslenke på e-post», til «kode på e-post».
 
 ## Ferdig
+
+### 2026-12-19 17:30 · Til Claude Code · Ferdig (Claude Code 17:55)
+**Oppstilling for T-line-up og Korset. Roger har godkjent den 19.12.**
+- **T-line-up:** 10 røde på linja blå–svart og 5 røde på tvers gjennom rosa.
+- **Korset:** røde på linja blå–svart og røde på tvers gjennom blå.
+- Tegn dem på nytt med koordinatsystemet i migrasjonen (x fra baulkvanten, y på tvers). Fjern merket «foreløpig» fra disse to.
+- Antallet røde i Korset er ikke oppgitt. Bruk 15 totalt, fordelt jevnt på de to linjene, og skriv i STATUS at fordelingen er Claude Codes forslag. Roger justerer den hvis den er feil.
+- **Svar fra Claude Code:** tegnet på nytt og sendt til Supabase. Merket «foreløpig» er fjernet, og teksten «Slik gjør du» er oppdatert. Korset har 7 røde mellom blå og svart og 8 på tvers gjennom blå, 4 på hver side. I T-line-up står 3 røde på den ene siden av rosa og 2 på den andre, fordi rosa står midt i raden. Begge valgene står i STATUS.
+
+### 2026-12-19 17:20 · Cowork · Ferdig
+**Brevo: «Meld deg av» og sporing (undersøkt) + opprydding i tokener.**
+- **«Meld deg av» stopper kodene.** Brevo legger List-Unsubscribe på all transaksjonell e-post. Trykker en spiller på den, blir adressen sperret for denne avsenderen. Vi har bare én avsender, så spilleren får ingen flere koder. Brevo kan ikke fjerne overskriften på Free. Det tilbyr de bare Enterprise-kunder (List-Help i stedet).
+- **Sporing:** Brevo slår av sporing for transaksjonell e-post bare for Enterprise-kunder, og bare på forespørsel. På Free kan sporingen bare anonymiseres. Det er ikke bekreftet at anonymisering gjelder for SMTP.
+- **Oppheve sperring:** en sperret adresse kan oppheves manuelt i Brevo (kontakten → Transactional → avsendere) eller med API-et (`DELETE /v3/smtp/blockedContacts/{email}`).
+- **Anbefaling:** bytt SMTP-leverandør før lansering, til en med drift i EU der sporing og List-Unsubscribe kan slås av for transaksjonell e-post. Det må etterprøves for hver kandidat. Inntil da: skriv i drifts-Q&A-en at Roger opphever sperringen i Brevo når en spiller ikke får kode.
+- **Opprydding:** de to ubrukte CLI-tokenene på spillsnooker.app er slettet. Bare tokenet som er i bruk, `…_1797690505`, er igjen. De tre ubrukte tokenene på rogerstrand147 står fortsatt. Roger må logge inn med den kontoen for å slette dem.
 
 ### 2026-12-19 17:05 · Til Claude Code · Ferdig (Claude Code 17:01)
 **Malene er lagt inn i Supabase. Fortsett med testen.**

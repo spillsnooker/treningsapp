@@ -58,10 +58,10 @@ Fargene på merket, 10 røde jevnt fordelt på midtlinja mellom brun og svart, u
 Som 9, med 15 røde. Maks 147.
 
 **11. T-line-up**\
-Fargene på merket, 15 røde i T-form ved rosa: én rad på tvers av bordet og én rad langs midtlinja. Maks 147. Den nøyaktige oppstillingen tegnes og kontrolleres før lansering.
+Fargene på merket. 10 røde på linja mellom blå og svart, 5 på hver side av rosa, og 5 røde på tvers av bordet gjennom rosa. Maks 147. Oppstillingen er godkjent av Roger 19.12.2026.
 
 **12. Korset**\
-Fargene på merket, 15 røde i et kors rundt rosamerket: én rad langs midtlinja og én på tvers. Maks 147. Oppstillingen tegnes og kontrolleres før lansering.
+Fargene på merket. 15 røde i et kors rundt blå: 7 på linja mellom blå og svart, og 8 på tvers av bordet gjennom blå, 4 på hver side. Maks 147. Oppstillingen er godkjent av Roger 19.12.2026. Fordelingen 7 og 8 er Claude Codes forslag.
 
 ## Forholdet til Hendrys Cue Tips og andre kilder
 

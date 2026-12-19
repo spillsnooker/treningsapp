@@ -31,6 +31,10 @@ Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 4
 - Fagansvarlig (testkontoen fikk rollen midlertidig, godkjent av Roger): forslaget viste bilde, innsender og «vil stå som kilde». Tatt inn med målene 3/5/7 ble det nr. 13 i banken med «Forslag fra Test Testesen» og gule foreløpige mål. Spilleren så «Tatt inn i øvelsesbanken».
 - Ryddet etterpå: testøvelsen slettet i appen (bildet med), bankkopien nr. 13 og den midlertidige rollen fjernet. Databasen har 12 bankøvelser, 0 egne øvelser, 0 bilder og 0 roller.
 
+- T-line-up og Korset tegnet på nytt etter Rogers oppstilling (godkjent 19.12, via BESKJEDER), med ny tekst. Migrasjonene `20261219180000_oppstilling_tline_korset.sql` og `20261219181000_tekst_tline_korset.sql` er sendt til Supabase 19.12. Merket «foreløpig» er fjernet.
+  - T-line-up: 10 røde mellom blå og svart (5 på hver side av rosa) og 5 på tvers gjennom rosa. Fordi rosa står midt i tverraden, står 3 røde på den ene siden og 2 på den andre. **Claude Codes valg.**
+  - Korset: 7 røde mellom blå og svart (4 før rosa, 3 etter) og 8 på tvers gjennom blå (4 på hver side). **Fordelingen er Claude Codes forslag**, Roger justerer den hvis den er feil.
+
 **Må gjøres av Roger før appen brukes**
 - Ingen har rollen fagansvarlig nå. Roger må få den når han har egen konto (én rad i `app_roles`, legges inn med hans godkjenning).
 
