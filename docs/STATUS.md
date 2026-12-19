@@ -31,6 +31,14 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - GitHub: opprette `spillsnooker/treningsapp` og pushe, etter at du har sett hva som går ut.
 - Fra spesifikasjonen, men ikke i økt 1: innlogging med Google, eksport og sletting av konto (krever en Edge Function), automatisk sletting etter 24 måneder, de 12 øvelsene i banken (økt 3), lagring av bilder.
 
+## Innlogging mot Supabase 19.12.2026
+- Den offentlige nøkkelen (publishable) er hentet med CLI og ligger i `.env.local`. Ingen hemmelige nøkler er skrevet ut eller lagret.
+- `supabase/config.jsonc` er gjort lik prosjektet på alt annet enn lenkeadressene. Grunnen er at en vanlig `config push` ellers ville slått av tofaktorinnlogging og e-postbekreftelse og endret koden i e-posten fra 8 til 6 siffer.
+- Sendt med `config push` etter godkjenning: Site URL `http://localhost:5173`, tillatte lenker `http://localhost:5173` og `https://app.spillsnooker.no`. Ingenting annet ble endret.
+- Testlenke sendt fra appen til spillsnooker.app@gmail.com. Supabase laget kontoen og en tom profil med synlighet ikke valgt. Venter på at Roger åpner lenken.
+- **Viktig:** lenken virker bare i den nettleseren som ba om den (PKCE). Ber spilleren om lenken på PC og åpner den på telefonen, feiler innloggingen. Forslag til senere økt: vise også koden på 8 siffer i e-posten og la spilleren skrive den inn i appen. Da virker det på tvers av enheter.
+- Når appen flyttes til `app.spillsnooker.no`, må Site URL endres i `config.jsonc` og sendes på nytt.
+
 ## Avgjort av Roger 19.12.2026
 1. **Spillere som har sagt nei til navn:** verifiserte turneringsbreaks vises uten navn («Spiller i <klubb>»). På treningslistene og timelista vises de ikke. Slik det er bygd.
 2. **Klubbtall i samlet aktivitet:** vises bare de månedene minst 3 spillere har vært aktive i klubben. Aktiv = minst én treningsøkt eller ett break den måneden. Lagt inn i visningen `activity_summary` og testet. Tallene for hele Norge vises alltid.
@@ -42,10 +50,10 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 8. **Sjekk mot ekte Supabase:** gjort med to testkontoer rett etter push, 17 av 17 OK.
 
 ## Usikkert
-- Innloggingen med engangslenke er ikke prøvd mot ekte Supabase ennå. Den krever anon-nøkkelen i `.env.local` og tillatte lenker i Supabase.
+- Innloggingen er ikke bekreftet helt ut før Roger har åpnet testlenken og ser «Du er logget inn».
 
 ## Det du må gjøre selv
 1. ~~Logge inn i Supabase CLI og koble til prosjektet.~~ Gjort 19.12.
-2. **Anon-nøkkelen:** kopier `.env.example` til `.env.local` og lim inn nøkkelen fra Project Settings → API Keys («anon public» eller «publishable»). Den er offentlig, så jeg kan også hente den med CLI hvis du vil.
-3. **Tillatte lenker i Supabase:** Authentication → URL Configuration. Site URL `http://localhost:5173` nå, og legg til `https://app.spillsnooker.no` under Redirect URLs. Eller la meg sende dem med `supabase config push` (jeg spør først).
+2. ~~Anon-nøkkelen og tillatte lenker.~~ Gjort 19.12.
+3. **Åpne testlenken** i e-posten til spillsnooker.app@gmail.com. Kopier lenken og lim den inn i adressefeltet i nettleserpanelet i Claude-appen (samme nettleser som ba om den).
 4. **GitHub:** opprett `spillsnooker/treningsapp` (tomt, privat eller offentlig etter ønske), eller installer `gh` så jeg kan gjøre det. Ingen push før du har sett lista.
