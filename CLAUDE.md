@@ -13,7 +13,7 @@ En nettapp (PWA) for seriøse snookerspillere i Norge: break-logg, treningslogg,
 
 ## Rammer som ligger fast
 - Eier og behandlingsansvarlig: Roger André Strand, til tjenesten overføres til NBF eller en klubb. Alt skal kunne overtas uten ombygging.
-- Driften skal kreve under én time i måneden. Det som kan automatiseres, automatiseres. Spillerne skal klare seg selv (engangslenke på e-post, selvbetjent eksport og sletting).
+- Driften skal kreve under én time i måneden. Det som kan automatiseres, automatiseres. Spillerne skal klare seg selv (kode på e-post, selvbetjent eksport og sletting).
 - Personvern: samlet aktivitet uten navn er alltid på. Navn på topplister er et aktivt valg ved opprettelse, aldri forhåndsvalgt (GDPR art. 25). Treningsøktene i detalj ser bare spilleren selv. Aldersgrense 13 år. Data i EU.
 - Turneringsbreaks vises aldri på turneringslista uten verifisering (CueScore eller godkjenning fra klubbkontakt). Treningsbreaks er merket egenrapportert.
 - All tekst i appen på norsk bokmål.
@@ -29,7 +29,7 @@ En nettapp (PWA) for seriøse snookerspillere i Norge: break-logg, treningslogg,
 
 ## Teknisk valg
 - Vite + React + TypeScript. Få avhengigheter. Velg det vanlige framfor det smarte, så en annen utvikler kan overta.
-- Supabase: Postgres, Auth (e-post med engangslenke), Edge Functions og planlagte jobber.
+- Supabase: Postgres, Auth (kode på e-post, 8 siffer, maler i `supabase/templates/`), Edge Functions og planlagte jobber.
 - Hosting: GitHub Pages fra repoet, med `app.spillsnooker.no` som eget domene.
 - Topplistene på spillsnooker.no leser offentlige visninger (views) i databasen med anon-nøkkelen. Nettsiden ligger i et annet repo (`rogerstrand147/spillsnooker`) og endres ikke uten at Roger ber om det.
 
@@ -51,6 +51,11 @@ En nettapp (PWA) for seriøse snookerspillere i Norge: break-logg, treningslogg,
 - Gjør selv det du kan. Be Roger bare om det som krever ham: passord, nøkler, godkjenning av vilkår, DNS hos domene.no.
 - Små commits med norsk beskrivelse. Ikke push uten at Roger har sett hva som går ut.
 - Avslutt hver økt med å oppdatere `docs/STATUS.md`: hva er gjort, hva gjenstår, hva er usikkert.
+
+## Samarbeid med Cowork
+- Les `docs/BESKJEDER.md` ved starten av hver økt, og utfør åpne oppgaver merket «Til Claude Code».
+- Steg i nettleseren som Cowork kan gjøre i Rogers Chrome (Supabase-dashbordet, Brevo, Gmail til spillsnooker.app) og kritiske gjennomganger legges som oppgave i `docs/BESKJEDER.md`. Si så til Roger: «Si "se gjennom" i Cowork». Ikke be Roger kopiere tekst mellom Claude Code og Cowork.
+- Aldri hemmeligheter eller innloggingslenker i `docs/BESKJEDER.md`.
 
 ## Byggeplan (7 økter, anslag)
 1. Database, tilgangsregler, innlogging og tester
