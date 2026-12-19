@@ -85,6 +85,9 @@ comment on view public.leaderboard_training_hours is 'Treningstimer per måned. 
 -- scope = 'norge' (club_id er null) eller 'klubb'.
 -- Ny personlig rekord = et break som er høyere enn alle spillerens tidligere breaks
 -- (det første breaket regnes ikke som rekord).
+-- Aktiv spiller = har ført minst én treningsøkt eller ett break den måneden.
+-- Personvern (besluttet av Roger 19.12.2026): en klubb vises bare de månedene minst
+-- 3 spillere har vært aktive i klubben, så ingen enkeltspiller kan leses ut av klubbtallene.
 -- ---------------------------------------------------------------------------
 create view public.activity_summary as
 with sessions as (
@@ -108,13 +111,25 @@ records as (
   from ranked
   where previous_best is not null and points > previous_best
 ),
+active as (
+  select month, club_id, user_id from sessions
+  union
+  select date_trunc('month', break_date)::date, club_id, user_id from ranked
+),
+a_agg as (
+  select month,
+         case when grouping(club_id) = 1 then 'norge' else 'klubb' end as scope,
+         case when grouping(club_id) = 1 then null else club_id end    as club_id,
+         count(distinct user_id)                as active_players
+  from active
+  group by grouping sets ((month), (month, club_id))
+),
 s_agg as (
   select month,
          case when grouping(club_id) = 1 then 'norge' else 'klubb' end as scope,
          case when grouping(club_id) = 1 then null else club_id end    as club_id,
          round(sum(duration_minutes) / 60.0, 1) as hours,
-         count(*)                               as sessions,
-         count(distinct user_id)                as active_players
+         count(*)                               as sessions
   from sessions
   group by grouping sets ((month), (month, club_id))
 ),
@@ -127,22 +142,24 @@ r_agg as (
   group by grouping sets ((month), (month, club_id))
 )
 select
-  coalesce(s.month, r.month)                    as month,
-  coalesce(s.scope, r.scope)                    as scope,
-  coalesce(s.club_id, r.club_id)                as club_id,
+  a.month,
+  a.scope,
+  a.club_id,
   c.name                                        as club_name,
   coalesce(s.hours, 0)                          as hours,
   coalesce(s.sessions, 0)                       as sessions,
-  coalesce(s.active_players, 0)                 as active_players,
+  a.active_players,
   coalesce(r.new_personal_records, 0)           as new_personal_records
-from s_agg s
-full join r_agg r
-  on r.month = s.month and r.scope = s.scope and r.club_id is not distinct from s.club_id
-left join public.clubs c on c.id = coalesce(s.club_id, r.club_id)
--- Rader for klubb uten kjent klubb tas ikke med (de inngår i «norge»).
-where not (coalesce(s.scope, r.scope) = 'klubb' and coalesce(s.club_id, r.club_id) is null);
+from a_agg a
+left join s_agg s
+  on s.month = a.month and s.scope = a.scope and s.club_id is not distinct from a.club_id
+left join r_agg r
+  on r.month = a.month and r.scope = a.scope and r.club_id is not distinct from a.club_id
+left join public.clubs c on c.id = a.club_id
+where a.scope = 'norge'
+   or (a.club_id is not null and a.active_players >= 3);
 
-comment on view public.activity_summary is 'Samlet aktivitet uten navn per måned: timer, økter, aktive spillere og nye personlige rekorder.';
+comment on view public.activity_summary is 'Samlet aktivitet uten navn per måned: timer, økter, aktive spillere og nye personlige rekorder. Klubber bare med minst 3 aktive.';
 
 -- ---------------------------------------------------------------------------
 -- Grants: lesing for alle. Ingen skriving.

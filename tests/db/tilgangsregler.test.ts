@@ -350,6 +350,20 @@ describe('Offentlige visninger', () => {
             unnest(array['INSERT','UPDATE','DELETE']) p`)
     expect(rows[0].ok).toBe(false)
   })
+
+  it('klubbtall vises bare når minst 3 spillere har vært aktive i klubben den måneden', async () => {
+    const klubbrader = () => as<{ club_name: string; active_players: number; hours: string }>(db, anon,
+      `select club_name, active_players, hours from public.activity_summary where scope = 'klubb' and month = '2026-12-01'`)
+    // Anne og Bjørn er aktive i Klubb 1. To er for få, så klubben vises ikke.
+    expect((await klubbrader()).rows).toEqual([])
+    // Kari fører en økt i Klubb 1. Nå er de tre, og klubben vises.
+    await as(db, user(KARI), `insert into public.training_sessions (user_id, session_date, duration_minutes, club_id) values ($1, '2026-12-07', 60, $2)`, [KARI, KLUBB1])
+    const { rows } = await klubbrader()
+    expect(rows.length).toBe(1)
+    expect(rows[0].club_name).toBe('Klubb 1')
+    expect(Number(rows[0].active_players)).toBe(3)
+    expect(Number(rows[0].hours)).toBe(4)
+  })
 })
 
 describe('Generelt', () => {
