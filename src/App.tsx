@@ -1,6 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
+import { AppContext, profileComplete } from './lib/app-context'
+import { useRoute } from './lib/router'
+import { initials } from './lib/format'
+import type { Club, Profile } from './lib/types'
+import Oppstart, { Logo } from './screens/Oppstart'
+import Hjem from './screens/Hjem'
+import LoggBreak from './screens/LoggBreak'
+import Trening from './screens/Trening'
+import Okt from './screens/Okt'
+import Profil from './screens/Profil'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
@@ -88,9 +98,10 @@ function Innlogging({ linkError }: { linkError: string | null }) {
 
   return (
     <main className="side">
+      <Logo />
       <h1>Treningsappen</h1>
       <p>Logg inn eller lag konto med e-postadressen din. Du får en lenke på e-post. Ingen passord.</p>
-      <form onSubmit={sendLink} noValidate={false}>
+      <form onSubmit={sendLink} className="skjema">
         <label htmlFor="email">E-postadresse</label>
         <input
           id="email"
@@ -114,14 +125,71 @@ function Innlogging({ linkError }: { linkError: string | null }) {
 }
 
 function Innlogget({ session }: { session: Session }) {
+  const user = session.user
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [clubs, setClubs] = useState<Club[]>([])
+  const [feil, setFeil] = useState(false)
+  const route = useRoute()
+
+  const reloadProfile = useCallback(async () => {
+    const { data, error } = await supabase.from('profiles')
+      .select('id, display_name, club_id, years_played, show_on_leaderboards, visibility_chosen_at, age_confirmed_at')
+      .eq('id', user.id).single()
+    if (error) return setFeil(true)
+    setProfile(data as Profile)
+  }, [user.id])
+
+  useEffect(() => {
+    void reloadProfile()
+    supabase.from('clubs').select('id, name').order('name').then(({ data, error }) => {
+      if (error) return setFeil(true)
+      setClubs(data as Club[])
+    })
+  }, [reloadProfile])
+
+  if (feil) {
+    return (
+      <main className="side">
+        <p className="feil" role="alert">Vi fikk ikke kontakt med databasen. Last siden på nytt om litt.</p>
+        <button type="button" onClick={() => supabase.auth.signOut()}>Logg ut</button>
+      </main>
+    )
+  }
+  if (!profile) return <main className="side"><p className="svak">Laster …</p></main>
+  if (!profileComplete(profile)) return <Oppstart profile={profile} clubs={clubs} onDone={reloadProfile} />
+
+  const [path, query] = route.split('?')
+  let skjerm
+  let aktiv: 'hjem' | 'trening' | 'profil' = 'hjem'
+  if (path === '/break') skjerm = <LoggBreak />
+  else if (path === '/trening/okt') { skjerm = <Okt etterpaa={query === 'etterpaa'} key={query ?? 'naa'} />; aktiv = 'trening' }
+  else if (path === '/trening') { skjerm = <Trening />; aktiv = 'trening' }
+  else if (path === '/profil') { skjerm = <Profil />; aktiv = 'profil' }
+  else skjerm = <Hjem />
+
   return (
-    <main className="side">
-      <h1>Du er logget inn</h1>
-      <p>Innlogget som {session.user.email}.</p>
-      <p className="liten">Resten av appen bygges i de neste øktene.</p>
-      <button type="button" onClick={() => supabase.auth.signOut()}>
-        Logg ut
-      </button>
-    </main>
+    <AppContext.Provider value={{ user, profile, clubs, reloadProfile }}>
+      <div className="ramme">
+        <header className="appheader">
+          <a href="#/" className="logo-lenke"><Logo /></a>
+          <a href="#/profil" className="avatar" aria-label="Profil">{initials(profile.display_name)}</a>
+        </header>
+        <main className="innhold">{skjerm}</main>
+        <nav className="meny" aria-label="Hovedmeny">
+          <a href="#/" aria-current={aktiv === 'hjem' ? 'page' : undefined}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+            Hjem
+          </a>
+          <a href="#/trening" aria-current={aktiv === 'trening' ? 'page' : undefined}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6" /></svg>
+            Trening
+          </a>
+          <a href="#/profil" aria-current={aktiv === 'profil' ? 'page' : undefined}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>
+            Profil
+          </a>
+        </nav>
+      </div>
+    </AppContext.Provider>
   )
 }

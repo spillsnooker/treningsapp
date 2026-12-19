@@ -1,0 +1,160 @@
+// Profil (skisse 7): rekorder, milepæler, mine breaks og innstillinger.
+// Mål og CueScore-kobling kommer i økt 5 og 6.
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { supabase } from '../lib/supabase'
+import { clubName, useApp } from '../lib/app-context'
+import { initials, shortDate } from '../lib/format'
+import type { BreakRow, Milestone, PersonalRecords } from '../lib/types'
+
+const MILEPAELER = [20, 30, 50, 70, 100]
+
+const STATUS: Record<BreakRow['verification_status'], string> = {
+  ikke_aktuelt: 'Egenrapportert',
+  venter: 'Venter på godkjenning',
+  godkjent: 'Verifisert',
+  avvist: 'Avvist',
+}
+
+export default function Profil() {
+  const { user, profile, clubs } = useApp()
+  const [rekord, setRekord] = useState<PersonalRecords | null>(null)
+  const [milepaeler, setMilepaeler] = useState<Milestone[]>([])
+  const [breaks, setBreaks] = useState<BreakRow[] | null>(null)
+  const [feil, setFeil] = useState('')
+
+  const hent = useCallback(async () => {
+    const [r, m, b] = await Promise.all([
+      supabase.from('my_personal_records').select('*').maybeSingle(),
+      supabase.from('my_milestones').select('*'),
+      supabase.from('breaks').select('id, points, break_date, kind, club_id, table_label, verification_status, source, cuescore_match_url')
+        .eq('user_id', user.id).order('break_date', { ascending: false }).order('created_at', { ascending: false }).limit(30),
+    ])
+    if (r.error || m.error || b.error) return setFeil('Vi fikk ikke hentet tallene dine. Last siden på nytt.')
+    setRekord(r.data as PersonalRecords | null)
+    setMilepaeler(m.data as Milestone[])
+    setBreaks(b.data as BreakRow[])
+  }, [user.id])
+
+  useEffect(() => { void hent() }, [hent])
+
+  async function slett(b: BreakRow) {
+    if (!window.confirm(`Slette breaket på ${b.points} fra ${shortDate(b.break_date)}?`)) return
+    const { error } = await supabase.from('breaks').delete().eq('id', b.id)
+    if (error) return setFeil('Vi fikk ikke slettet breaket. Prøv igjen.')
+    await hent()
+  }
+
+  const naadd = Object.fromEntries(milepaeler.map((m) => [m.threshold, m]))
+
+  return (
+    <div className="stabel">
+      <div className="profilhode">
+        <span className="avatar" aria-hidden="true">{initials(profile.display_name)}</span>
+        <div>
+          <h1 className="liten-tittel">{profile.display_name}</h1>
+          <p className="svak liten">{clubName(clubs, profile.club_id)}</p>
+        </div>
+      </div>
+
+      {feil && <p className="feil" role="alert">{feil}</p>}
+
+      <section aria-labelledby="rekorder">
+        <h2 id="rekorder" className="etikett">Personlige rekorder</h2>
+        <div className="tre-kort">
+          <div className="kort tall-kort"><span className="tall filt">{rekord?.best_overall ?? '–'}</span><span className="svak liten">samlet</span></div>
+          <div className="kort tall-kort"><span className="tall">{rekord?.best_training ?? '–'}</span><span className="svak liten">trening</span></div>
+          <div className="kort tall-kort"><span className="tall">{rekord?.best_tournament ?? '–'}</span><span className="svak liten">turnering</span></div>
+        </div>
+        <p className="svak liten">{rekord?.breaks_over_50 ?? 0} break over 50. Turneringsbreaks teller når de er verifisert.</p>
+      </section>
+
+      <section aria-labelledby="milep">
+        <h2 id="milep" className="etikett">Milepæler</h2>
+        <ul className="liste">
+          {MILEPAELER.map((t) => {
+            const m = naadd[t]
+            return (
+              <li key={t} className={m ? 'kort rad' : 'kort rad dempet'}>
+                <span>{t === 100 ? 'Første century' : `Første break på ${t}`}</span>
+                <span className={m ? 'filt' : 'svak'}>{m ? `${m.points} · ${shortDate(m.break_date)}` : 'Ikke nådd ennå'}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <section aria-labelledby="mine">
+        <h2 id="mine" className="etikett">Mine breaks</h2>
+        {breaks?.length === 0 && <p className="svak">Ingen breaks ennå. <a href="#/break">Logg ditt første</a>.</p>}
+        <ul className="liste">
+          {breaks?.map((b) => (
+            <li key={b.id} className="kort rad">
+              <span>
+                <strong className="tall-inline">{b.points}</strong> · {shortDate(b.break_date)} · {b.kind === 'trening' ? 'Trening' : 'Turnering'}
+                <br />
+                <span className={b.verification_status === 'venter' ? 'gul liten' : 'svak liten'}>
+                  {STATUS[b.verification_status]}{b.source === 'cuescore' ? ' · Kilde: CueScore' : ''}{b.club_id ? ` · ${clubName(clubs, b.club_id)}` : ''}
+                </span>
+              </span>
+              <button type="button" className="lenkeknapp" onClick={() => slett(b)} aria-label={`Slett breaket på ${b.points} fra ${shortDate(b.break_date)}`}>Slett</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Innstillinger />
+    </div>
+  )
+}
+
+function Innstillinger() {
+  const { profile, clubs, reloadProfile } = useApp()
+  const [navn, setNavn] = useState(profile.display_name ?? '')
+  const [klubb, setKlubb] = useState(profile.club_id ?? '')
+  const [melding, setMelding] = useState('')
+
+  async function lagre(e: FormEvent) {
+    e.preventDefault()
+    if (!navn.trim()) return setMelding('Navnet kan ikke være tomt.')
+    const { error } = await supabase.from('profiles').update({ display_name: navn.trim(), club_id: klubb || null }).eq('id', profile.id)
+    setMelding(error ? 'Vi fikk ikke lagret. Prøv igjen.' : 'Lagret.')
+    if (!error) await reloadProfile()
+  }
+
+  async function settSynlighet(ja: boolean) {
+    const { error } = await supabase.from('profiles').update({ show_on_leaderboards: ja, visibility_chosen_at: new Date().toISOString() }).eq('id', profile.id)
+    setMelding(error ? 'Vi fikk ikke lagret valget. Prøv igjen.' : ja ? 'Du vises nå med navn på topplistene.' : 'Du vises ikke lenger med navn på topplistene.')
+    if (!error) await reloadProfile()
+  }
+
+  return (
+    <section aria-labelledby="innst" className="stabel">
+      <h2 id="innst" className="etikett">Innstillinger</h2>
+
+      <div className="kort">
+        <div className="rad">
+          <span id="synl-tekst">Vis navnet mitt på topplistene</span>
+          <button type="button" role="switch" aria-checked={profile.show_on_leaderboards === true} aria-labelledby="synl-tekst"
+            className={profile.show_on_leaderboards ? 'bryter paa' : 'bryter'} onClick={() => settSynlighet(!profile.show_on_leaderboards)}>
+            <span className="skjult">{profile.show_on_leaderboards ? 'På' : 'Av'}</span>
+          </button>
+        </div>
+        <p className="svak liten">Samlet aktivitet uten navn vises alltid. Treningsøktene dine i detalj ser bare du.</p>
+      </div>
+
+      <form onSubmit={lagre} className="skjema kort">
+        <label htmlFor="p-navn">Navn</label>
+        <input id="p-navn" value={navn} onChange={(e) => setNavn(e.target.value)} maxLength={80} />
+        <label htmlFor="p-klubb">Klubb</label>
+        <select id="p-klubb" value={klubb} onChange={(e) => setKlubb(e.target.value)}>
+          <option value="">Ingen av disse</option>
+          {clubs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <button type="submit">Lagre endringer</button>
+      </form>
+
+      <p role="status" className="liten">{melding}</p>
+      <button type="button" onClick={() => supabase.auth.signOut()}>Logg ut</button>
+    </section>
+  )
+}
