@@ -115,6 +115,10 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - GitHub Pages med `app.spillsnooker.no`: publisering fra repoet og DNS hos domene.no.
 - Fra spesifikasjonen, men ikke i økt 1: innlogging med Google, eksport og sletting av konto (krever en Edge Function), automatisk sletting etter 24 måneder, de 12 øvelsene i banken (økt 3), lagring av bilder.
 
+## Til økt 4 (bestemt av Roger 19.12.2026)
+- **Usikker dato på gamle breaks:** i «Logg break» skal spilleren kunne merke at datoen er usikker, for eksempel med «Bare år» for et gammelt rekordbreak (Roger har 72 fra 2013 eller 2014). Breaket skal telle som personlig rekord, og datoen skal vises som «ca. 2013» og ikke som en eksakt dag. Krever en ny kolonne i `breaks` (migrasjon) og at visningene og skjermene tar hensyn til den.
+- **«Nye personlige rekorder denne måneden»** i samlet aktivitet og månedsbrevet skal regnes etter datoen på breaket, ikke etter når det ble ført inn. Ellers teller et gammelt break som ny rekord den måneden det legges inn. Det skal dekkes av en test.
+
 ## Innlogging mot Supabase 19.12.2026
 - Den offentlige nøkkelen (publishable) er hentet med CLI og ligger i `.env.local`. Ingen hemmelige nøkler er skrevet ut eller lagret.
 - `supabase/config.jsonc` er gjort lik prosjektet på alt annet enn lenkeadressene. Grunnen er at en vanlig `config push` ellers ville slått av tofaktorinnlogging og e-postbekreftelse og endret koden i e-posten fra 8 til 6 siffer.
