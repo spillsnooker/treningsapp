@@ -1,6 +1,6 @@
 # Status – treningsappen
 
-Sist oppdatert: 19.12.2026, økt 2 (ikke prøvd innlogget ennå).
+Sist oppdatert: 19.12.2026, økt 2 (prøvd innlogget mot ekte Supabase).
 
 ## Kort fortalt
 Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Koden ligger på GitHub i spillsnooker/treningsapp.
@@ -32,8 +32,17 @@ Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 4
   - Brevo må stå som databehandler i personvernerklæringen (økt 7), med sporingen, så lenge den ikke kan slås av.
   - Uavklart: om pikselen og avmeldingen kan slås av på Brevo Free. Hvis ikke, bør vi vurdere en annen SMTP-leverandør med drift i EU før lansering.
 
+**Prøvd innlogget i nettleseren 19.12 (testkontoen spillsnooker.app@gmail.com)**
+- Innlogging med kode på 8 siffer virker. Ny konto går rett til oppstart.
+- Oppstart: stopper uten aldersbekreftelse. Synlighetsvalget vises uten noe forhåndsvalgt. Testkontoen valgte «Nei».
+- Logg break: et treningsbreak på 34 ga melding om første break og milepælene 20 og 30. Et turneringsbreak på 72 fikk status «venter», talte ikke i rekorden, og Hjem viste en gul merknad. En lenke som ikke går til cuescore.com ble avvist.
+- Treningsøkt: en økt på 90 minutter ført i etterkant, med to øvelser, ga 1,5 t i både uke og måned. Et resultat over maks (150 på Line-up) ble stoppet. «Start økt nå» viser klokka og «Beste hittil: 52», og økta overlever at siden lastes på nytt.
+- Profil: riktige rekorder, milepæler og breaks med status. Bryteren for navn på topplistene virker begge veier.
+- Sletting av break og økt virker. Etterpå var det 0 breaks, 0 økter og 0 resultater i databasen, og 1 profil (testkontoen, uten navn på topplistene).
+- Rettet underveis: «1 økter» heter nå «1 økt», og bryteren har fått et navn som skjermlesere leser opp.
+- Ikke prøvd: på ekte mobil, «Bytt e-postadresse» og «Send ny kode», og godkjenning av et turneringsbreak fra en klubbkontakt i appen. Det siste har ingen skjerm ennå, bare tester i databasen.
+
 **Gjenstår i økt 2**
-- Prøve skjermene innlogget. Stoppet 19.12 fordi Supabase svarte 429 (grensen for e-post er nådd). Den innebygde e-posten tåler bare noen få lenker i timen for hele prosjektet. Prøv igjen senere, eller sett opp Brevo først.
 - Pushe økt 2 til GitHub etter at Roger har sett lista.
 
 ## Gjort i økt 1

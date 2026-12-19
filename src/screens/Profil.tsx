@@ -134,9 +134,8 @@ function Innstillinger() {
       <div className="kort">
         <div className="rad">
           <span id="synl-tekst">Vis navnet mitt på topplistene</span>
-          <button type="button" role="switch" aria-checked={profile.show_on_leaderboards === true} aria-labelledby="synl-tekst"
+          <button type="button" role="switch" aria-checked={profile.show_on_leaderboards === true} aria-label="Vis navnet mitt på topplistene"
             className={profile.show_on_leaderboards ? 'bryter paa' : 'bryter'} onClick={() => settSynlighet(!profile.show_on_leaderboards)}>
-            <span className="skjult">{profile.show_on_leaderboards ? 'På' : 'Av'}</span>
           </button>
         </div>
         <p className="svak liten">Samlet aktivitet uten navn vises alltid. Treningsøktene dine i detalj ser bare du.</p>

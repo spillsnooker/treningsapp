@@ -5,6 +5,8 @@ import { clubName, useApp } from '../lib/app-context'
 import { hours, minutesToText, monthName, monthStartIso, shortDate, weekStartIso } from '../lib/format'
 import type { TrainingSession, TrainingTotal } from '../lib/types'
 
+const antallOkter = (n: number | undefined) => (n === 1 ? '1 økt' : `${n ?? 0} økter`)
+
 export default function Trening() {
   const { user, clubs } = useApp()
   const [totaler, setTotaler] = useState<TrainingTotal[] | null>(null)
@@ -44,12 +46,12 @@ export default function Trening() {
         <div className="kort tall-kort">
           <span className="etikett">Denne uka</span>
           <span className="tall">{hours(uke?.hours)} t</span>
-          <span className="svak liten">{uke?.sessions ?? 0} økter</span>
+          <span className="svak liten">{antallOkter(uke?.sessions)}</span>
         </div>
         <div className="kort tall-kort">
           <span className="etikett">{monthName()}</span>
           <span className="tall">{hours(maaned?.hours)} t</span>
-          <span className="svak liten">{maaned?.sessions ?? 0} økter</span>
+          <span className="svak liten">{antallOkter(maaned?.sessions)}</span>
         </div>
       </div>
 
