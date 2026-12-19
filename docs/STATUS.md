@@ -3,7 +3,7 @@
 Sist oppdatert: 19.12.2026, etter økt 1.
 
 ## Kort fortalt
-Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget og ligger lokalt. **Ingenting er sendt til Supabase eller GitHub.** Det venter på at Roger logger inn i Supabase CLI og godkjenner det som går ut.
+Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Ingenting er pushet til GitHub.
 
 ## Gjort i økt 1
 - Dokumentene kopiert inn: `CLAUDE.md`, og i `docs/` kravspesifikasjonen, øvelsesbanken og statusnotatet fra 19.12.
@@ -16,14 +16,15 @@ Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 4
 - 49 tester i `tests/db/tilgangsregler.test.ts`, alle grønne. De kjører databasen i minnet (PGlite), uten Docker og uten å røre Supabase. Kontrollert at de slår ut: da jeg med vilje åpnet to regler, feilet 6 tester.
 - README med oppsett og drift.
 
-## Hva som går ut til Supabase når du godkjenner
-De tre migrasjonene over, og ingenting annet. De lager tabellene, reglene og visningene. De sletter ingenting (prosjektet er tomt). Før push kjører jeg `npx supabase db push --dry-run` og viser deg lista.
+## Sendt til Supabase 19.12.2026
+- De tre migrasjonene i `supabase/migrations/`, etter prøvekjøring som Roger godkjente. Ingen frødata, roller eller endrede innstillinger for innlogging.
+- Kontrollert etterpå (bare lesing): RLS på alle 12 tabeller, 39 policyer, 4 visninger, trigger for nye brukere. Besøkende (anon) kan bare lese klubber, turneringer og de fire visningene.
+- Sjekk med to testkontoer: `tests/db/sjekk-mot-supabase.sql`. Kjører alt i én transaksjon som alltid rulles tilbake, så ingenting lagres. Resultat 17 av 17 OK. Etterpå: 0 brukere, 0 profiler, 0 breaks og 0 økter i databasen.
+- Kjør sjekken igjen etter hver endring i tilgangsreglene: `npx supabase db query --remote -f tests/db/sjekk-mot-supabase.sql`. Resultatet kommer som en «feilmelding» som starter med RAPPORT.
 
-Innstillingene i `supabase/config.jsonc` (lenker etter innlogging, minst 60 sekunder mellom lenker) gjelder bare lokalt til de sendes med `supabase config push`. Det gjør jeg ikke uten å spørre.
+Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Supabase må `--remote` alltid være med.
 
 ## Gjenstår
-- **Koble CLI til prosjektet** og vise «dry run» (venter på Roger, se under).
-- Push av migrasjonene til Supabase, etter godkjenning. Deretter sjekk med to testkontoer mot ekte Supabase.
 - Legge inn anon-nøkkelen i `.env.local` og teste innlogging mot ekte Supabase.
 - I Supabase: sette Site URL og tillatte lenker (`http://localhost:5173`, `https://app.spillsnooker.no`).
 - Brevo som SMTP for innloggingslenker. Supabase sin innebygde e-post tåler bare et par e-poster i timen og er ikke til bruk med ekte spillere.
@@ -38,14 +39,13 @@ Innstillingene i `supabase/config.jsonc` (lenker etter innlogging, minst 60 seku
 5. **Høyeste break:** 155 (fri ball). Riktig.
 6. **Klubbdelte øvelser ved klubbytte:** ryddes i økt 3.
 7. **Varsel fra Security Advisor om visningene:** godtatt.
-8. **Sjekk mot ekte Supabase:** gjøres med to testkontoer rett etter push.
+8. **Sjekk mot ekte Supabase:** gjort med to testkontoer rett etter push, 17 av 17 OK.
 
 ## Usikkert
-- Testene etterligner Supabase sine roller i minnet. De er ikke kjørt mot ekte Supabase før sjekken i punkt 8 over.
+- Innloggingen med engangslenke er ikke prøvd mot ekte Supabase ennå. Den krever anon-nøkkelen i `.env.local` og tillatte lenker i Supabase.
 
 ## Det du må gjøre selv
-1. **Logg inn i Supabase CLI.** I en terminal i `C:\Repos\treningsapp`: `npx supabase login`. Lag tokenet i Supabase under Account → Access Tokens, logget inn som spillsnooker.app. Ikke lim det i chatten.
-2. **Koble til prosjektet:** `npx supabase link --project-ref jxfrimjxdynlgscqbhui`. Den spør om databasepassordet. Skriv det inn selv.
-3. Si fra, så kjører jeg «dry run» og viser deg hva som går ut før noe pushes.
-4. **Anon-nøkkelen:** kopier `.env.example` til `.env.local` og lim inn nøkkelen fra Project Settings → API Keys («anon public» eller «publishable»). Den er offentlig, men legg den inn selv. Eller la meg hente den med CLI etter at du er logget inn.
-5. **GitHub:** opprett `spillsnooker/treningsapp` (tomt, privat eller offentlig etter ønske), eller installer `gh` så jeg kan gjøre det. Ingen push før du har sett lista.
+1. ~~Logge inn i Supabase CLI og koble til prosjektet.~~ Gjort 19.12.
+2. **Anon-nøkkelen:** kopier `.env.example` til `.env.local` og lim inn nøkkelen fra Project Settings → API Keys («anon public» eller «publishable»). Den er offentlig, så jeg kan også hente den med CLI hvis du vil.
+3. **Tillatte lenker i Supabase:** Authentication → URL Configuration. Site URL `http://localhost:5173` nå, og legg til `https://app.spillsnooker.no` under Redirect URLs. Eller la meg sende dem med `supabase config push` (jeg spør først).
+4. **GitHub:** opprett `spillsnooker/treningsapp` (tomt, privat eller offentlig etter ønske), eller installer `gh` så jeg kan gjøre det. Ingen push før du har sett lista.
