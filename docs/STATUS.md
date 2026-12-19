@@ -1,9 +1,36 @@
 # Status – treningsappen
 
-Sist oppdatert: 19.12.2026, økt 2 (prøvd innlogget mot ekte Supabase).
+Sist oppdatert: 19.12.2026, økt 3 (sendt til Supabase, delvis prøvd innlogget).
 
 ## Kort fortalt
 Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Koden ligger på GitHub i spillsnooker/treningsapp.
+
+## Økt 3 – 19.12.2026
+**Gjort**
+- Migrasjon `20261219170000_okt3_ovelser.sql`, **sendt til Supabase 19.12** etter godkjenning. Kontrollert etterpå: 12 bankøvelser med tegning (2 foreløpige), privat bøtte `ovelsesbilder` med 4 tilgangsregler, de tre nye funksjonene kan ikke kjøres av besøkende, og trigger for klubbytte finnes. Sjekken med to testkontoer: 17 av 17 OK.
+  - Tegninger av oppstillingene i banken (kuleplassering i `setup`). T-line-up og Korset er merket foreløpige, fordi de skal tegnes med Rogers oppstilling.
+  - Egne øvelser med tegning eller bilde. Bilder ligger i spillerens egen mappe, høyst 300 kB, og kan bare ses av dem som kan se øvelsen.
+  - «Send inn»: status «innsendt» settes av databasen. Fagansvarlig får lista med `list_submissions()` og tar inn eller avslår med `review_submission()`. Tatt inn gir en kopi i banken med mål per nivå og navnet som kilde hvis spilleren ville. Spillerens øvelse er uendret.
+  - Klubbkontakt kan fjerne en øvelse fra klubben (`remove_club_exercise`). Eieren beholder den, men kan ikke dele den med klubben igjen.
+  - Klubbytte: øvelser delt med den gamle klubben blir private (punkt 6 fra økt 1).
+- 22 nye tester i `tests/db/okt3.test.ts`, 85 til sammen, alle grønne. Testen av bildene fant en feil før sending: regelen for å lese bilder sammenlignet med øvelsens navn i stedet for filnavnet.
+- Skjermer: Øvelser (mine, klubbens, banken), Øvelse (skisse 5, med «Start øvelsen»), Ny og Endre øvelse (skisse 10, tegn eller bilde), Innsendte forslag (bare fagansvarlig). Bildet krympes i nettleseren til høyst 1280 punkter, og EXIF med GPS-posisjon forsvinner.
+
+**Prøvd innlogget 19.12 (testkontoen)**
+- Lista over øvelser, og visningen av Line-up med 15 røde, T-line-up og Korset med tegning, mål og gul merknad om foreløpige mål og oppstilling.
+- Ny øvelse: kuler plassert og fjernet på bordet, delt med klubben, sendt inn med navn som kilde. Takketeksten fra kravspesifikasjonen vises, og øvelsen viser status «Sendt inn som forslag».
+- «Start øvelsen» åpner en treningsøkt med øvelsen lagt til.
+- Bytte til bilde: et testbilde på 2400 × 1200 ble krympet til 1280 × 640, lastet opp i testkontoens egen mappe og vist på øvelsen.
+
+**Mine valg som bør bekreftes**
+- Sletter eieren en øvelse som er delt med klubben, slettes også resultatene andre har ført på den. Spilleren får en advarsel.
+- Bildet tas ikke med inn i banken. Der tegnes oppstillingen.
+- Spilleren ser status på øvelsen sin, men får ingen e-post når forslaget tas inn.
+- Fagansvarlig kan ennå ikke endre målene på øvelser som allerede ligger i banken, i appen.
+
+**Gjenstår i økt 3**
+- Prøve skjermen for fagansvarlig innlogget. Krever at testkontoen får rollen midlertidig.
+- Rydde testdata, og pushe til GitHub etter at Roger har sett lista.
 
 ## Økt 2 – 19.12.2026
 **Gjort**
@@ -43,7 +70,7 @@ Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 4
 - Ikke prøvd: på ekte mobil, «Bytt e-postadresse» og «Send ny kode», og godkjenning av et turneringsbreak fra en klubbkontakt i appen. Det siste har ingen skjerm ennå, bare tester i databasen.
 
 **Gjenstår i økt 2**
-- Pushe økt 2 til GitHub etter at Roger har sett lista.
+- Ingenting. Pushet til GitHub 19.12.
 
 ## Gjort i økt 1
 - Dokumentene kopiert inn: `CLAUDE.md`, og i `docs/` kravspesifikasjonen, øvelsesbanken og statusnotatet fra 19.12.
