@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useApp } from '../lib/app-context'
-import { hours, monthName, monthStartIso, shortDate } from '../lib/format'
+import { breakDate, hours, monthName, monthStartIso } from '../lib/format'
 import type { Milestone, RecordBreak, TrainingTotal } from '../lib/types'
 
 const MILEPAELER = [20, 30, 50, 70, 100]
@@ -25,9 +25,9 @@ export default function Hjem() {
     const start = monthStartIso()
     Promise.all([
       supabase.from('my_training_totals').select('*').eq('period', 'maaned').eq('period_start', start).maybeSingle(),
-      supabase.from('breaks').select('points').eq('user_id', user.id).gte('break_date', start)
+      supabase.from('breaks').select('points').eq('user_id', user.id).gte('break_date', start).eq('break_date_precision', 'dag')
         .or('kind.eq.trening,verification_status.eq.godkjent').order('points', { ascending: false }).limit(1),
-      supabase.from('my_record_break').select('points, break_date, kind').maybeSingle(),
+      supabase.from('my_record_break').select('points, break_date, kind, break_date_precision').maybeSingle(),
       supabase.from('my_milestones').select('*'),
       supabase.from('breaks').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('verification_status', 'venter'),
     ]).then(([m, h, r, mp, v]) => {
@@ -64,7 +64,7 @@ export default function Hjem() {
           <h2 className="etikett">Personlig rekord</h2>
           <p className="svak liten">
             {data.rekord
-              ? `${data.rekord.kind === 'trening' ? 'Trening' : 'Turnering'} · ${shortDate(data.rekord.break_date)}`
+              ? `${data.rekord.kind === 'trening' ? 'Trening' : 'Turnering'} · ${breakDate(data.rekord.break_date, data.rekord.break_date_precision)}`
               : 'Logg ditt første break'}
           </p>
         </div>

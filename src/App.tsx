@@ -15,6 +15,7 @@ import Ovelser from './screens/Ovelser'
 import Ovelse from './screens/Ovelse'
 import NyOvelse from './screens/NyOvelse'
 import Forslag from './screens/Forslag'
+import Toppliste from './screens/Toppliste'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
@@ -233,7 +234,7 @@ function Innlogget({ session }: { session: Session }) {
   const params = new URLSearchParams(query ?? '')
   const ovelseMatch = path.match(/^\/ovelse\/([0-9a-f-]{36})(\/rediger)?$/)
   let skjerm
-  let aktiv: 'hjem' | 'trening' | 'profil' = 'hjem'
+  let aktiv: 'hjem' | 'trening' | 'toppliste' | 'profil' = 'hjem'
   if (path === '/break') skjerm = <LoggBreak />
   else if (path === '/trening/okt') {
     skjerm = <Okt etterpaa={params.has('etterpaa')} ovelse={params.get('ovelse')} key={query ?? 'naa'} />
@@ -245,6 +246,7 @@ function Innlogget({ session }: { session: Session }) {
   else if (ovelseMatch && ovelseMatch[2]) { skjerm = <NyOvelse id={ovelseMatch[1]} key={`r-${ovelseMatch[1]}`} />; aktiv = 'trening' }
   else if (ovelseMatch) { skjerm = <Ovelse id={ovelseMatch[1]} key={ovelseMatch[1]} />; aktiv = 'trening' }
   else if (path === '/forslag') { skjerm = <Forslag />; aktiv = 'profil' }
+  else if (path === '/toppliste') { skjerm = <Toppliste />; aktiv = 'toppliste' }
   else if (path === '/profil') { skjerm = <Profil />; aktiv = 'profil' }
   else skjerm = <Hjem />
 
@@ -264,6 +266,10 @@ function Innlogget({ session }: { session: Session }) {
           <a href="#/trening" aria-current={aktiv === 'trening' ? 'page' : undefined}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6" /></svg>
             Trening
+          </a>
+          <a href="#/toppliste" aria-current={aktiv === 'toppliste' ? 'page' : undefined}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" /></svg>
+            Toppliste
           </a>
           <a href="#/profil" aria-current={aktiv === 'profil' ? 'page' : undefined}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>

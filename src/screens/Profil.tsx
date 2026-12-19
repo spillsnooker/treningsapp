@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { clubName, useApp } from '../lib/app-context'
-import { initials, shortDate } from '../lib/format'
+import { breakDate, initials } from '../lib/format'
 import type { BreakRow, Milestone, PersonalRecords } from '../lib/types'
 
 const MILEPAELER = [20, 30, 50, 70, 100]
@@ -26,7 +26,7 @@ export default function Profil() {
     const [r, m, b] = await Promise.all([
       supabase.from('my_personal_records').select('*').maybeSingle(),
       supabase.from('my_milestones').select('*'),
-      supabase.from('breaks').select('id, points, break_date, kind, club_id, table_label, verification_status, source, cuescore_match_url')
+      supabase.from('breaks').select('id, points, break_date, kind, club_id, table_label, verification_status, source, cuescore_match_url, break_date_precision')
         .eq('user_id', user.id).order('break_date', { ascending: false }).order('created_at', { ascending: false }).limit(30),
     ])
     if (r.error || m.error || b.error) return setFeil('Vi fikk ikke hentet tallene dine. Last siden på nytt.')
@@ -38,7 +38,7 @@ export default function Profil() {
   useEffect(() => { void hent() }, [hent])
 
   async function slett(b: BreakRow) {
-    if (!window.confirm(`Slette breaket på ${b.points} fra ${shortDate(b.break_date)}?`)) return
+    if (!window.confirm(`Slette breaket på ${b.points} fra ${breakDate(b.break_date, b.break_date_precision)}?`)) return
     const { error } = await supabase.from('breaks').delete().eq('id', b.id)
     if (error) return setFeil('Vi fikk ikke slettet breaket. Prøv igjen.')
     await hent()
@@ -76,7 +76,7 @@ export default function Profil() {
             return (
               <li key={t} className={m ? 'kort rad' : 'kort rad dempet'}>
                 <span>{t === 100 ? 'Første century' : `Første break på ${t}`}</span>
-                <span className={m ? 'filt' : 'svak'}>{m ? `${m.points} · ${shortDate(m.break_date)}` : 'Ikke nådd ennå'}</span>
+                <span className={m ? 'filt' : 'svak'}>{m ? `${m.points} · ${breakDate(m.break_date, m.break_date_precision)}` : 'Ikke nådd ennå'}</span>
               </li>
             )
           })}
@@ -90,13 +90,13 @@ export default function Profil() {
           {breaks?.map((b) => (
             <li key={b.id} className="kort rad">
               <span>
-                <strong className="tall-inline">{b.points}</strong> · {shortDate(b.break_date)} · {b.kind === 'trening' ? 'Trening' : 'Turnering'}
+                <strong className="tall-inline">{b.points}</strong> · {breakDate(b.break_date, b.break_date_precision)} · {b.kind === 'trening' ? 'Trening' : 'Turnering'}
                 <br />
                 <span className={b.verification_status === 'venter' ? 'gul liten' : 'svak liten'}>
                   {STATUS[b.verification_status]}{b.source === 'cuescore' ? ' · Kilde: CueScore' : ''}{b.club_id ? ` · ${clubName(clubs, b.club_id)}` : ''}
                 </span>
               </span>
-              <button type="button" className="lenkeknapp" onClick={() => slett(b)} aria-label={`Slett breaket på ${b.points} fra ${shortDate(b.break_date)}`}>Slett</button>
+              <button type="button" className="lenkeknapp" onClick={() => slett(b)} aria-label={`Slett breaket på ${b.points} fra ${breakDate(b.break_date, b.break_date_precision)}`}>Slett</button>
             </li>
           ))}
         </ul>

@@ -82,3 +82,15 @@ export const STATUSTEKST: Record<string, string> = {
   tatt_inn: 'Tatt inn i øvelsesbanken',
   ikke_tatt_inn: 'Ikke tatt inn i banken',
 }
+
+/** Dato for et break. Med usikker dato (bare år) vises «ca. 2013». */
+export function breakDate(iso: string, precision?: 'dag' | 'aar' | null): string {
+  return precision === 'aar' ? `ca. ${iso.slice(0, 4)}` : shortDate(iso)
+}
+
+/** Sesongen for en dato, 1. august til 31. juli, skrevet «2026/27». */
+export function sesong(iso = todayIso()): string {
+  const aar = Number(iso.slice(0, 4))
+  const start = Number(iso.slice(5, 7)) >= 8 ? aar : aar - 1
+  return `${start}/${String((start + 1) % 100).padStart(2, '0')}`
+}

@@ -8,11 +8,16 @@ import type { BreakKind, Milestone, PersonalRecords } from '../lib/types'
 
 type Resultat = { points: number; kind: BreakKind; meldinger: string[] }
 
+// Årstall for gamle breaks med usikker dato: i år og 60 år bakover
+const AARSTALL = Array.from({ length: 61 }, (_, i) => String(new Date().getFullYear() - i))
+
 export default function LoggBreak() {
   const { user, profile, clubs } = useApp()
   const [verdi, setVerdi] = useState('')
   const [type, setType] = useState<BreakKind>('trening')
   const [dato, setDato] = useState(todayIso())
+  const [usikker, setUsikker] = useState(false)
+  const [aar, setAar] = useState(() => String(new Date().getFullYear() - 5))
   const [klubb, setKlubb] = useState(profile.club_id ?? '')
   const [bord, setBord] = useState('')
   const [lenke, setLenke] = useState('')
@@ -39,7 +44,7 @@ export default function LoggBreak() {
 
   async function lagre() {
     if (poeng < 1 || poeng > 155) return setFeil('Et break må være mellom 1 og 155 poeng.')
-    if (dato > todayIso()) return setFeil('Datoen kan ikke være fram i tid.')
+    if (!usikker && dato > todayIso()) return setFeil('Datoen kan ikke være fram i tid.')
     if (lenke && !/^https:\/\/(www\.)?cuescore\.com\//i.test(lenke.trim())) {
       return setFeil('Lenken må gå til cuescore.com.')
     }
@@ -48,7 +53,8 @@ export default function LoggBreak() {
     const { error } = await supabase.from('breaks').insert({
       user_id: user.id,
       points: poeng,
-      break_date: dato,
+      break_date: usikker ? `${aar}-01-01` : dato,
+      break_date_precision: usikker ? 'aar' : 'dag',
       kind: type,
       club_id: klubb || null,
       table_label: bord.trim() || null,
@@ -67,7 +73,9 @@ export default function LoggBreak() {
     } else {
       const gammel = foer.rekord?.best_overall ?? null
       if (etter.rekord?.best_overall === poeng && (gammel === null || poeng > gammel)) {
-        meldinger.push(gammel === null ? 'Ditt første break er registrert.' : `Ny personlig rekord! Forrige var ${gammel}.`)
+        meldinger.push(gammel === null ? 'Ditt første break er registrert.'
+          : usikker ? `Rekordbreaket ditt er registrert. Forrige rekord var ${gammel}.`
+          : `Ny personlig rekord! Forrige var ${gammel}.`)
       }
       const nye = etter.milepaeler.filter((m) => !foer.milepaeler.some((f) => f.threshold === m.threshold))
       for (const m of nye) meldinger.push(m.threshold === 100 ? 'Ditt første century!' : `Ditt første break på ${m.threshold} eller mer!`)
@@ -127,8 +135,24 @@ export default function LoggBreak() {
       </div>
 
       <div className="skjema">
-        <label htmlFor="dato">Dato</label>
-        <input id="dato" type="date" value={dato} max={todayIso()} onChange={(e) => setDato(e.target.value)} />
+        {usikker ? (
+          <>
+            <label htmlFor="aar">År</label>
+            <select id="aar" value={aar} onChange={(e) => setAar(e.target.value)}>
+              {AARSTALL.map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </>
+        ) : (
+          <>
+            <label htmlFor="dato">Dato</label>
+            <input id="dato" type="date" value={dato} max={todayIso()} onChange={(e) => setDato(e.target.value)} />
+          </>
+        )}
+        <label className="avkryss">
+          <input type="checkbox" checked={usikker} onChange={(e) => setUsikker(e.target.checked)} />
+          <span>Jeg husker bare året</span>
+        </label>
+        {usikker && <p className="svak liten">Breaket vises som «ca. {aar}». Det teller som personlig rekord, men kommer ikke på topplistene for måneden.</p>}
 
         <label htmlFor="klubb">Klubb</label>
         <select id="klubb" value={klubb} onChange={(e) => setKlubb(e.target.value)}>

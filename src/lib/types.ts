@@ -25,7 +25,10 @@ export type BreakRow = {
   verification_status: VerificationStatus
   source: 'egenrapportert' | 'cuescore'
   cuescore_match_url: string | null
+  break_date_precision: DatePrecision
 }
+
+export type DatePrecision = 'dag' | 'aar'
 
 export type MeasureType = 'treff_av_forsok' | 'poeng' | 'tid' | 'pa_rad'
 
@@ -100,9 +103,9 @@ export type PersonalRecords = {
   breaks_counted: number
 }
 
-export type RecordBreak = { points: number; break_date: string; kind: BreakKind }
+export type RecordBreak = { points: number; break_date: string; kind: BreakKind; break_date_precision: DatePrecision }
 
-export type Milestone = { threshold: number; points: number; break_date: string; kind: BreakKind }
+export type Milestone = { threshold: number; points: number; break_date: string; kind: BreakKind; break_date_precision: DatePrecision }
 
 export type TrainingTotal = { period: 'uke' | 'maaned'; period_start: string; hours: number; sessions: number }
 
