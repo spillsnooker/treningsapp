@@ -1,6 +1,6 @@
 # Status – treningsappen
 
-Sist oppdatert: 19.12.2026, økt 5 (henting fra CueScore i gang, kobling til CueScore-ID, månedsbrev bygd men ikke sendt).
+Sist oppdatert: 19.12.2026, økt 6 (mål, turneringskalender og påminnelser sendt til Supabase og prøvd).
 
 ## Kort fortalt
 Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Koden ligger på GitHub i spillsnooker/treningsapp.
@@ -114,6 +114,25 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - Brevo som SMTP for innloggingslenker. Supabase sin innebygde e-post tåler bare et par e-poster i timen og er ikke til bruk med ekte spillere.
 - GitHub Pages med `app.spillsnooker.no`: publisering fra repoet og DNS hos domene.no.
 - Fra spesifikasjonen, men ikke i økt 1: innlogging med Google, eksport og sletting av konto (krever en Edge Function), automatisk sletting etter 24 måneder, de 12 øvelsene i banken (økt 3), lagring av bilder.
+
+## Økt 6 – 19.12.2026
+**Gjort** (migrasjon `20261219210000_okt6_mal_og_paminnelser.sql`, sendt til Supabase 19.12 etter Rogers ja)
+- **Mål** (skjerm Mine mål, lenke fra Hjem): høyeste break, antall break på 30 eller mer, timer trening i uka (snitt hittil), delta i en bestemt turnering, antall turneringer (eventuelt én type, f.eks. RT). Gjelder inneværende sesong. Private. Framdrift regnes i databasen (`my_goal_progress`). Hjem viser de tre første målene.
+- **Deltakelse fra CueScore:** alle som har spilt en kamp i en hentet turnering, lagres i `private.tournament_participants` (ikke lesbar via API-et, «Walk Over» teller ikke). Deltakelsesmål krysses av automatisk når kontoen er koblet til CueScore. Spillere uten breaks lagres nå også, så de kan kobles. De 3 turneringene som alt var hentet, hentes én gang til.
+- **Turneringer og påminnelser** (skjerm Turneringer, lenke fra Hjem): kalender med kommende NC, RT, NM og Masters (`upcoming_tournaments`, offentlig). «Påminn meg» per turnering, eller alltid for alle NC, NM, Masters eller RT i en region (regionen leses fra navnet, «RT1 Vest» → Vest). Deltakelsesmål på en turnering gir påminnelse automatisk. Hjem viser frister de neste 14 dagene.
+- `due_reminders()` og `mark_reminder_sent()` (bare service role) er klare for utsending på e-post ved lansering. Samme påminnelse sendes aldri to ganger.
+- Turneringer som starter innen 45 dager, hentes på nytt én gang i døgnet, så endret påmeldingsfrist kommer med.
+- 140 tester passerer. Sjekken mot Supabase: 21 av 21 OK.
+
+**Prøvd i appen 19.12 (testkontoen):** Hjem viser Mine mål og Turneringer. Et mål (break på 60) ble lagret, vist på Hjem og slettet. Kalenderen var tom, fordi ingen kommende turneringer var hentet ennå.
+
+**Mine valg som bør bekreftes:** «break over 30» = 30 eller mer. Påminnelse 3 dager før fristen. Mål kan ikke vises for andre ennå (ingen side for det). Varsel på telefonen er ikke laget, hører til økt 7.
+
+**Rettelse:** «Fant ikke spilleren» ved kobling til CueScore ga svar 500 fra API-et. Ny migrasjon `20261219211000_cuescore_feilkode.sql` gir 400. Spilleren så riktig melding også før.
+
+**Gjenstår**
+- Prøv kalenderen og «Påminn meg» når kommende turneringer er hentet.
+- Utsending av påminnelser på e-post ved lansering, sammen med månedsbrevet.
 
 ## Økt 5 – 19.12.2026
 **Gjort**

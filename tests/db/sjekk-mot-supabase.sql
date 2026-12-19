@@ -156,6 +156,12 @@ begin
   exception when insufficient_privilege then
     ok := ok + 1; rapport := rapport || E'\nOK   besøkende kan ikke lese mottakerne av månedsbrevet';
   end;
+  begin
+    perform 1 from public.due_reminders();
+    feil := feil + 1; rapport := rapport || E'\nFEIL besøkende kan lese påminnelseslista';
+  exception when insufficient_privilege then
+    ok := ok + 1; rapport := rapport || E'\nOK   besøkende kan ikke lese påminnelseslista';
+  end;
   execute 'reset role';
 
   -- Avslutt alltid med feil, så alt rulles tilbake

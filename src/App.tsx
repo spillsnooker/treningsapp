@@ -16,6 +16,8 @@ import Ovelse from './screens/Ovelse'
 import NyOvelse from './screens/NyOvelse'
 import Forslag from './screens/Forslag'
 import Toppliste from './screens/Toppliste'
+import Mal from './screens/Mal'
+import Turneringer from './screens/Turneringer'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
@@ -247,6 +249,8 @@ function Innlogget({ session }: { session: Session }) {
   else if (ovelseMatch) { skjerm = <Ovelse id={ovelseMatch[1]} key={ovelseMatch[1]} />; aktiv = 'trening' }
   else if (path === '/forslag') { skjerm = <Forslag />; aktiv = 'profil' }
   else if (path === '/toppliste') { skjerm = <Toppliste />; aktiv = 'toppliste' }
+  else if (path === '/mal') { skjerm = <Mal />; aktiv = 'hjem' }
+  else if (path === '/turneringer') { skjerm = <Turneringer />; aktiv = 'hjem' }
   else if (path === '/profil') { skjerm = <Profil />; aktiv = 'profil' }
   else skjerm = <Hjem />
 

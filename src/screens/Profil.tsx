@@ -135,7 +135,7 @@ function CueScoreKobling({ onEndret }: { onEndret: () => void }) {
     if (!id) return setFeil('Lim inn adressen til profilen din i CueScore, eller bare tallet på slutten.')
     const { data, error } = await supabase.rpc('link_cuescore_player', { p_player_id: id })
     if (error) {
-      const kjent = ['P0002', '22023', '23505'].includes(error.code)
+      const kjent = ['P0001', '22023', '23505'].includes(error.code)
       return setFeil(kjent ? error.message : 'Vi fikk ikke koblet profilen. Prøv igjen.')
     }
     setTekst('')
