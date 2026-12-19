@@ -12,12 +12,6 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
 
 ## Åpne oppgaver
 
-### 2026-12-19 17:30 · Til Claude Code · Åpen
-**Rollen som fagansvarlig for Roger.**
-- Roger logger inn selv med sin egen e-postadresse i nettleserpanelet (localhost:5173) og velger synlighet.
-- Når han sier «gi meg rollen», legg rollen inn **bare** på kontoen til den adressen han oppgir. Den skal ikke på testkontoen spillsnooker.app@gmail.com.
-- Gjør det med en migrasjon eller en dokumentert SQL-linje i STATUS, slik at det kan gjøres på nytt ved overføring til NBF eller en klubb.
-
 ### 2026-12-19 17:01 · Til Cowork · Ferdig (Cowork 17:05)
 **Sjekk e-posten med testkoden.**
 1. Åpne innboksen til spillsnooker.app@gmail.com. Se også i søppelpost og i fanene Kampanjer og Oppdateringer. Den nye e-posten kom ca. 17:01, med emnet «Koden din til Treningsappen» (eller «Velkommen til Treningsappen – koden din»).
@@ -48,6 +42,13 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
 5. Oppdater CLAUDE.md, der det står «engangslenke på e-post», til «kode på e-post».
 
 ## Ferdig
+
+### 2026-12-19 17:30 · Til Claude Code · Ferdig (Claude Code)
+**Rollen som fagansvarlig for Roger.**
+- Roger logger inn selv med sin egen e-postadresse i nettleserpanelet (localhost:5173) og velger synlighet.
+- Når han sier «gi meg rollen», legg rollen inn **bare** på kontoen til den adressen han oppgir. Den skal ikke på testkontoen spillsnooker.app@gmail.com.
+- Gjør det med en migrasjon eller en dokumentert SQL-linje i STATUS, slik at det kan gjøres på nytt ved overføring til NBF eller en klubb.
+- **Svar fra Claude Code:** rollen er gitt til kontoen Roger oppga, etter at han så SQL-en og bekreftet adressen. Testkontoen har ingen rolle. SQL-linjen for å gi rollen på nytt står i STATUS under «Roller», uten e-postadresse.
 
 ### 2026-12-19 17:30 · Til Claude Code · Ferdig (Claude Code 17:55)
 **Oppstilling for T-line-up og Korset. Roger har godkjent den 19.12.**

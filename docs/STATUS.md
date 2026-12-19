@@ -35,8 +35,16 @@ Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 4
   - T-line-up: 10 røde mellom blå og svart (5 på hver side av rosa) og 5 på tvers gjennom rosa. Fordi rosa står midt i tverraden, står 3 røde på den ene siden og 2 på den andre. **Claude Codes valg.**
   - Korset: 7 røde mellom blå og svart (4 før rosa, 3 etter) og 8 på tvers gjennom blå (4 på hver side). **Fordelingen er Claude Codes forslag**, Roger justerer den hvis den er feil.
 
-**Må gjøres av Roger før appen brukes**
-- Ingen har rollen fagansvarlig nå. Roger må få den når han har egen konto (én rad i `app_roles`, legges inn med hans godkjenning).
+**Roller**
+- Roger har rollen fagansvarlig på sin egen konto, lagt inn 19.12.2026 med hans godkjenning. Det er den eneste rollen i databasen. Testkontoen har ingen rolle.
+- Slik gis rollen på nytt, for eksempel ved overføring til NBF eller en klubb. Personen logger inn i appen først, så kjøres dette i SQL-editoren i Supabase:
+  ```sql
+  insert into public.app_roles (user_id, role)
+  select id, 'fagansvarlig' from auth.users where email = '<e-postadresse>'
+  on conflict do nothing;
+  ```
+  Bytt `'fagansvarlig'` med `'admin'` for administrator. For å fjerne rollen: `delete from public.app_roles where role = 'fagansvarlig' and user_id = (select id from auth.users where email = '<e-postadresse>');`
+- E-postadresser skrives ikke i migrasjoner, fordi repoet er offentlig.
 
 **Gjenstår i økt 3**
 - Pushe til GitHub etter at Roger har sett lista.
