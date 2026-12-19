@@ -36,6 +36,7 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - `supabase/config.jsonc` er gjort lik prosjektet på alt annet enn lenkeadressene. Grunnen er at en vanlig `config push` ellers ville slått av tofaktorinnlogging og e-postbekreftelse og endret koden i e-posten fra 8 til 6 siffer.
 - Sendt med `config push` etter godkjenning: Site URL `http://localhost:5173`, tillatte lenker `http://localhost:5173` og `https://app.spillsnooker.no`. Ingenting annet ble endret.
 - Innlogging prøvd og virker: testlenke fra appen til spillsnooker.app@gmail.com, åpnet i samme nettleser, appen viser «Du er logget inn». Kontoen er bekreftet, og profilen har synlighet ikke valgt. Den første lenken feilet med «otp_expired» (trolig brukt eller utløpt). Den andre virket.
+- Appen viser nå en norsk melding når lenken ikke virker. Prøvd i nettleserpanelet: «Innloggingslenken er brukt eller utløpt …» når Supabase melder at lenken er brukt eller utløpt, og «Lenken må åpnes i samme nettleser som du ba om den i …» når lenken åpnes i en annen nettleser. (supabase-js ser bort fra koden uten å melde feil i det siste tilfellet, så appen sjekker det selv.)
 - **Viktig:** lenken virker bare i den nettleseren som ba om den (PKCE). Ber spilleren om lenken på PC og åpner den på telefonen, feiler innloggingen. Forslag til senere økt: vise også koden på 8 siffer i e-posten og la spilleren skrive den inn i appen. Da virker det på tvers av enheter.
 - Når appen flyttes til `app.spillsnooker.no`, må Site URL endres i `config.jsonc` og sendes på nytt.
 
@@ -50,7 +51,7 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 8. **Sjekk mot ekte Supabase:** gjort med to testkontoer rett etter push, 17 av 17 OK.
 
 ## Usikkert
-- Appen viser ingen melding når en innloggingslenke er brukt eller utløpt. Spilleren ser bare innloggingsskjermen igjen. Bør rettes med en kort norsk melding.
+- Vellykket innlogging er ikke prøvd på nytt med ekte lenke etter at feilmeldingene kom inn. Koden for det tilfellet er uendret, men bør sjekkes neste gang en lenke sendes.
 
 ## Det du må gjøre selv
 1. ~~Logge inn i Supabase CLI og koble til prosjektet.~~ Gjort 19.12.

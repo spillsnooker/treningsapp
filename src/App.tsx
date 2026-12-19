@@ -4,13 +4,53 @@ import { supabase } from './lib/supabase'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
+// Feil fra innloggingslenken. Supabase sender dem tilbake i adressen (?error_code=… eller #error_code=…).
+function linkErrorFromUrl(): string | null {
+  const params = new URLSearchParams(window.location.search)
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+  const code = params.get('error_code') ?? hash.get('error_code')
+  const error = params.get('error') ?? hash.get('error')
+  if (!code && !error) return null
+  if (code === 'otp_expired' || error === 'access_denied') {
+    return 'Innloggingslenken er brukt eller utløpt. Hver lenke virker bare én gang og i én time. Be om en ny lenke her.'
+  }
+  return 'Innloggingen gikk ikke. Be om en ny lenke her.'
+}
+
+// Feil når lenken ikke kan veksles inn, for eksempel fordi den er åpnet i en annen nettleser.
+function linkErrorFromSession(error: { name?: string; message?: string }): string {
+  if (error.name === 'AuthPKCECodeVerifierMissingError' || /code verifier/i.test(error.message ?? '')) {
+    return 'Lenken må åpnes i samme nettleser som du ba om den i. Be om en ny lenke her, og åpne den på denne enheten.'
+  }
+  return 'Innloggingen gikk ikke. Lenken kan være brukt eller utløpt. Be om en ny lenke her.'
+}
+
+// Fjerner feil og kode fra adressen, så meldingen ikke kommer igjen ved ny lasting.
+function cleanUrl() {
+  if (window.location.search || window.location.hash) {
+    window.history.replaceState(null, '', window.location.pathname)
+  }
+}
+
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [linkError, setLinkError] = useState<string | null>(null)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    const fromUrl = linkErrorFromUrl()
+    const hadCode = new URLSearchParams(window.location.search).has('code')
+    // initialize() gir resultatet av innlesingen av lenken, også feilen. getSession() gjør ikke det.
+    supabase.auth.initialize().then(async ({ error }) => {
+      const { data } = await supabase.auth.getSession()
       setSession(data.session)
+      if (fromUrl) setLinkError(fromUrl)
+      // Kode i adressen, men ingen innlogging: enten feilet innvekslingen, eller lenken er åpnet i en
+      // annen nettleser. I det siste tilfellet ser supabase-js bort fra koden uten å melde feil.
+      else if (hadCode && !data.session) {
+        setLinkError(linkErrorFromSession(error ?? { name: 'AuthPKCECodeVerifierMissingError' }))
+      }
+      if (fromUrl || hadCode) cleanUrl()
       setLoading(false)
     })
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
@@ -18,13 +58,13 @@ export default function App() {
   }, [])
 
   if (loading) return <main className="side"><p>Laster …</p></main>
-  return session ? <Innlogget session={session} /> : <Innlogging />
+  return session ? <Innlogget session={session} /> : <Innlogging linkError={linkError} />
 }
 
-function Innlogging() {
+function Innlogging({ linkError }: { linkError: string | null }) {
   const [email, setEmail] = useState('')
-  const [status, setStatus] = useState<Status>('idle')
-  const [message, setMessage] = useState('')
+  const [status, setStatus] = useState<Status>(linkError ? 'error' : 'idle')
+  const [message, setMessage] = useState(linkError ?? '')
 
   async function sendLink(e: FormEvent) {
     e.preventDefault()
