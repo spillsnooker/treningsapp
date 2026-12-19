@@ -35,7 +35,7 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - Den offentlige nøkkelen (publishable) er hentet med CLI og ligger i `.env.local`. Ingen hemmelige nøkler er skrevet ut eller lagret.
 - `supabase/config.jsonc` er gjort lik prosjektet på alt annet enn lenkeadressene. Grunnen er at en vanlig `config push` ellers ville slått av tofaktorinnlogging og e-postbekreftelse og endret koden i e-posten fra 8 til 6 siffer.
 - Sendt med `config push` etter godkjenning: Site URL `http://localhost:5173`, tillatte lenker `http://localhost:5173` og `https://app.spillsnooker.no`. Ingenting annet ble endret.
-- Testlenke sendt fra appen til spillsnooker.app@gmail.com. Supabase laget kontoen og en tom profil med synlighet ikke valgt. Venter på at Roger åpner lenken.
+- Innlogging prøvd og virker: testlenke fra appen til spillsnooker.app@gmail.com, åpnet i samme nettleser, appen viser «Du er logget inn». Kontoen er bekreftet, og profilen har synlighet ikke valgt. Den første lenken feilet med «otp_expired» (trolig brukt eller utløpt). Den andre virket.
 - **Viktig:** lenken virker bare i den nettleseren som ba om den (PKCE). Ber spilleren om lenken på PC og åpner den på telefonen, feiler innloggingen. Forslag til senere økt: vise også koden på 8 siffer i e-posten og la spilleren skrive den inn i appen. Da virker det på tvers av enheter.
 - Når appen flyttes til `app.spillsnooker.no`, må Site URL endres i `config.jsonc` og sendes på nytt.
 
@@ -50,10 +50,10 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 8. **Sjekk mot ekte Supabase:** gjort med to testkontoer rett etter push, 17 av 17 OK.
 
 ## Usikkert
-- Innloggingen er ikke bekreftet helt ut før Roger har åpnet testlenken og ser «Du er logget inn».
+- Appen viser ingen melding når en innloggingslenke er brukt eller utløpt. Spilleren ser bare innloggingsskjermen igjen. Bør rettes med en kort norsk melding.
 
 ## Det du må gjøre selv
 1. ~~Logge inn i Supabase CLI og koble til prosjektet.~~ Gjort 19.12.
 2. ~~Anon-nøkkelen og tillatte lenker.~~ Gjort 19.12.
-3. **Åpne testlenken** i e-posten til spillsnooker.app@gmail.com. Kopier lenken og lim den inn i adressefeltet i nettleserpanelet i Claude-appen (samme nettleser som ba om den).
+3. ~~Åpne testlenken.~~ Gjort 19.12. Kontoen spillsnooker.app@gmail.com finnes nå i appen. Den kan beholdes som testkonto eller slettes i Supabase under Authentication → Users.
 4. **GitHub:** opprett `spillsnooker/treningsapp` (tomt, privat eller offentlig etter ønske), eller installer `gh` så jeg kan gjøre det. Ingen push før du har sett lista.
