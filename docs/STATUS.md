@@ -20,6 +20,12 @@ Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 4
 - Skissen sier «Stord Snookerklubb». Riktig navn er «Stord Snooker», og det er brukt.
 - Menyen har bare Hjem, Trening og Profil til topplistene (økt 4) og turneringene (økt 6) kommer.
 
+**E-post og innlogging (19.12)**
+- Brevo er SMTP i Supabase (lagt inn av Roger). Kontrollert med CLI uten å lese passordet. Innstillingene uten passord ligger i `supabase/config.jsonc`, og passordfeltet peker på miljøvariabelen `SUPABASE_AUTH_SMTP_PASS`. **Ikke kjør `config push` uten at den er satt.**
+- Første testlenke via Brevo kom fram i innboksen (ikke søppelpost), men fra `…@13208938.brevosend.com`, og lenken var pakket inn i klikksporing (sendibt2.com). Klikksporing på SMTP kan ikke slås av på gratisplanen (bare etter avtale, ifølge Brevos forum).
+- Derfor er innloggingen lagt om til **kode på 8 siffer** i e-posten. Malene `supabase/templates/innloggingskode.html` (Magic link) og `bekreft-konto.html` (Confirm signup) har ingen lenker. Koden virker på alle enheter, så problemet med at lenken bare virket i samme nettleser er borte.
+- Malene skal legges inn i Supabase for hånd (Authentication → Emails → Templates), med emnelinjene fra `config.jsonc`. Etterpå skal `config diff` vise 0 forskjeller.
+
 **Gjenstår i økt 2**
 - Prøve skjermene innlogget. Stoppet 19.12 fordi Supabase svarte 429 (grensen for e-post er nådd). Den innebygde e-posten tåler bare noen få lenker i timen for hele prosjektet. Prøv igjen senere, eller sett opp Brevo først.
 - Pushe økt 2 til GitHub etter at Roger har sett lista.

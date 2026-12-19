@@ -286,13 +286,18 @@
         "sender_name": "Treningsappen – spillsnooker.no"
       },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // E-postmaler med bare kode, ingen lenker (19.12.2026). Lagt inn i Supabase for hånd
+      // (Authentication → Emails → Templates), ikke med config push, se merknaden om SMTP over.
+      "template": {
+        "magic_link": {
+          "subject": "Koden din til Treningsappen",
+          "content_path": "./supabase/templates/innloggingskode.html"
+        },
+        "confirmation": {
+          "subject": "Velkommen til Treningsappen – koden din",
+          "content_path": "./supabase/templates/bekreft-konto.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

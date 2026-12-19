@@ -71,51 +71,109 @@ export default function App() {
   return session ? <Innlogget session={session} /> : <Innlogging linkError={linkError} />
 }
 
+// Innlogging med kode på e-post. Spilleren skriver inn e-postadressen, får en kode på 8 siffer
+// og skriver den inn her. Koden virker på alle enheter (i motsetning til lenken, som bare virket
+// i nettleseren som ba om den). E-posten har ingen lenker, så Brevo kan ikke legge inn klikksporing.
+const KODELENGDE = 8
+
 function Innlogging({ linkError }: { linkError: string | null }) {
   const [email, setEmail] = useState('')
+  const [kode, setKode] = useState('')
+  const [steg, setSteg] = useState<'epost' | 'kode'>('epost')
   const [status, setStatus] = useState<Status>(linkError ? 'error' : 'idle')
   const [message, setMessage] = useState(linkError ?? '')
 
-  async function sendLink(e: FormEvent) {
-    e.preventDefault()
+  async function sendKode(e?: FormEvent) {
+    e?.preventDefault()
     setStatus('sending')
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
-    })
+    setMessage('')
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim() })
     if (error) {
       setStatus('error')
       setMessage(
         error.status === 429
-          ? 'Det er sendt mange innloggingslenker på kort tid. Vent en stund, opptil en time, og prøv igjen.'
-          : 'Vi fikk ikke sendt lenken. Sjekk e-postadressen og prøv igjen.',
+          ? 'Det er sendt mange koder på kort tid. Vent en stund, opptil en time, og prøv igjen.'
+          : 'Vi fikk ikke sendt koden. Sjekk e-postadressen og prøv igjen.',
       )
       return
     }
     setStatus('sent')
-    setMessage(`Vi har sendt en innloggingslenke til ${email.trim()}. Åpne e-posten på denne enheten og trykk på lenken.`)
+    setSteg('kode')
+    setKode('')
+    setMessage(`Vi har sendt en kode på ${KODELENGDE} siffer til ${email.trim()}. Sjekk også søppelpost.`)
+  }
+
+  async function bekreft(e: FormEvent) {
+    e.preventDefault()
+    if (kode.length !== KODELENGDE) {
+      setStatus('error')
+      setMessage(`Koden har ${KODELENGDE} siffer.`)
+      return
+    }
+    setStatus('sending')
+    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: kode, type: 'email' })
+    if (error) {
+      setStatus('error')
+      setMessage(
+        error.status === 429
+          ? 'For mange forsøk. Vent litt og prøv igjen.'
+          : 'Koden stemmer ikke, eller den er brukt eller utløpt. Sjekk sifrene, eller be om en ny kode.',
+      )
+    }
+    // Ved riktig kode tar onAuthStateChange over og viser appen.
   }
 
   return (
     <main className="side">
       <Logo />
       <h1>Treningsappen</h1>
-      <p>Logg inn eller lag konto med e-postadressen din. Du får en lenke på e-post. Ingen passord.</p>
-      <form onSubmit={sendLink} className="skjema">
-        <label htmlFor="email">E-postadresse</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          disabled={status === 'sending'}
-        />
-        <button type="submit" className="hovedknapp" disabled={status === 'sending' || !email}>
-          {status === 'sending' ? 'Sender …' : 'Send innloggingslenke'}
-        </button>
-      </form>
+      {steg === 'epost' ? (
+        <>
+          <p>Logg inn eller lag konto med e-postadressen din. Du får en kode på e-post. Ingen passord.</p>
+          <form onSubmit={sendKode} className="skjema">
+            <label htmlFor="email">E-postadresse</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={status === 'sending'}
+            />
+            <button type="submit" className="hovedknapp" disabled={status === 'sending' || !email}>
+              {status === 'sending' ? 'Sender …' : 'Send kode'}
+            </button>
+          </form>
+        </>
+      ) : (
+        <form onSubmit={bekreft} className="skjema">
+          <label htmlFor="kode">Kode fra e-posten</label>
+          <input
+            id="kode"
+            className="kodefelt"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={KODELENGDE}
+            value={kode}
+            onChange={(e) => setKode(e.target.value.replace(/\D/g, '').slice(0, KODELENGDE))}
+            disabled={status === 'sending'}
+            autoFocus
+          />
+          <button type="submit" className="hovedknapp" disabled={status === 'sending' || kode.length !== KODELENGDE}>
+            {status === 'sending' ? 'Sjekker …' : 'Logg inn'}
+          </button>
+          <div className="rad">
+            <button type="button" className="lenkeknapp" onClick={() => { setSteg('epost'); setStatus('idle'); setMessage('') }}>
+              Bytt e-postadresse
+            </button>
+            <button type="button" className="lenkeknapp" onClick={() => sendKode()} disabled={status === 'sending'}>
+              Send ny kode
+            </button>
+          </div>
+        </form>
+      )}
       <p role="status" aria-live="polite" className={status === 'error' ? 'feil' : undefined}>
         {message}
       </p>

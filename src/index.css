@@ -136,3 +136,6 @@ button:disabled { opacity: 0.55; cursor: default; }
 .bryter.paa { background: var(--lampe); border-color: var(--lampe); }
 .bryter.paa::after { left: 1.5rem; }
 @media (prefers-reduced-motion: reduce) { .bryter::after { transition: none; } }
+
+/* Innloggingskode */
+.kodefelt { font-size: 1.75rem; font-weight: 700; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
