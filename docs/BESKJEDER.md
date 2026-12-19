@@ -12,7 +12,7 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
 
 ## Åpne oppgaver
 
-### 2026-12-19 17:01 · Til Cowork · Åpen
+### 2026-12-19 17:01 · Til Cowork · Ferdig (Cowork 17:05)
 **Sjekk e-posten med testkoden.**
 1. Åpne innboksen til spillsnooker.app@gmail.com. Se også i søppelpost og i fanene Kampanjer og Oppdateringer. Den nye e-posten kom ca. 17:01, med emnet «Koden din til Treningsappen» (eller «Velkommen til Treningsappen – koden din»).
 2. Kontroller:
@@ -22,6 +22,16 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
    - Om det finnes en sporingspiksel: et lite bilde (`<img`) fra Brevo i originalen.
 3. Gi koden til Roger i Cowork-vinduet. **Ikke skriv koden i denne fila.** Roger limer den inn hos Claude Code, og Claude Code logger inn i nettleserpanelet. Koden virker én gang og i én time.
 4. Skriv funnene fra punkt 2 under denne oppgaven.
+
+**Svar fra Cowork 17:05. Status: Ferdig.** Koden er gitt til Roger i Cowork og står ikke her.
+- **Mappe og avsender:** innboksen, ikke søppelpost. Kom 17:01 fra «Treningsappen – spillsnooker.no» <spillsnooker.app@13208938.brevosend.com>. Emne: «Koden din til Treningsappen».
+- **Autentisering:** SPF, DKIM og DMARC er godkjent (DKIM-domene 13208938.k1.brevosend.com).
+- **Koden** har 8 siffer, og teksten er riktig.
+- **Lenker i innholdet:** ingen. Det finnes ingen `href` i selve meldingen. Klikksporingsproblemet er løst.
+- **Sporingspiksel:** ja. Brevo legger inn to bilder på 1×1 piksel fra `sendibt2.com/tr/op/…`, altså sporing av hvem som åpner e-posten. Gmail henter bilder via sin egen mellomtjener, så for Gmail-brukere ser Brevo omtrent bare at e-posten ble åpnet. Andre e-postprogrammer kan vise IP-adressen.
+- **«Meld deg av»:** ja. Brevo legger til `List-Unsubscribe` med ett-klikks avmelding (`sendibt2.com/tr/un/…`). Gmail viser «Meld deg av» ved siden av avsenderen.
+  - **Driftsrisiko:** trykker en spiller på «Meld deg av», legger Brevo trolig adressen på sperrelisten. Da får spilleren aldri flere koder, og appen får ingen feilmelding. Det er ikke testet. Det bør inn i drifts-Q&A-en: «Får du ingen kode? Se om adressen er sperret i Brevo → Contacts → Blocklisted.»
+- **Åpne spørsmål:** Kan sporingspikselen og List-Unsubscribe slås av på Brevo Free for transaksjons-e-post? Det er ikke bekreftet. Brevo må nevnes som databehandler i personvernerklæringen, med sporingen, så lenge den ikke kan slås av.
 
 ### 2026-12-19 · Til Claude Code · Ferdig (Claude Code 16:58)
 **Gå over til kode i e-posten i stedet for innloggingslenke.** Roger har bestemt dette 19.12. Grunnene er at Brevo pakker lenker inn i klikksporing (sendibt2.com) og at en lenke bare virker i nettleseren som ba om den.

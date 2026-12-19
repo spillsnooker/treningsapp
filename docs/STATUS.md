@@ -26,6 +26,12 @@ Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 4
 - Derfor er innloggingen lagt om til **kode på 8 siffer** i e-posten. Malene `supabase/templates/innloggingskode.html` (Magic link) og `bekreft-konto.html` (Confirm signup) har ingen lenker. Koden virker på alle enheter, så problemet med at lenken bare virket i samme nettleser er borte.
 - Malene skal legges inn i Supabase for hånd (Authentication → Emails → Templates), med emnelinjene fra `config.jsonc`. Etterpå skal `config diff` vise 0 forskjeller.
 
+- Testkode sendt 17:01 og sjekket av Cowork: kom i innboksen, SPF, DKIM og DMARC er godkjent, koden har 8 siffer og innholdet har ingen lenker.
+- **Brevo legger likevel til** en sporingspiksel for åpning (`sendibt2.com/tr/op`) og `List-Unsubscribe` med ett-klikks avmelding. Følgene:
+  - Trykker en spiller «Meld deg av», havner adressen trolig på sperrelisten i Brevo, og spilleren får aldri flere koder. Ikke testet. Hjelpetekst og driftsrutine: se under Brevo → Contacts → Blocklisted.
+  - Brevo må stå som databehandler i personvernerklæringen (økt 7), med sporingen, så lenge den ikke kan slås av.
+  - Uavklart: om pikselen og avmeldingen kan slås av på Brevo Free. Hvis ikke, bør vi vurdere en annen SMTP-leverandør med drift i EU før lansering.
+
 **Gjenstår i økt 2**
 - Prøve skjermene innlogget. Stoppet 19.12 fordi Supabase svarte 429 (grensen for e-post er nådd). Den innebygde e-posten tåler bare noen få lenker i timen for hele prosjektet. Prøv igjen senere, eller sett opp Brevo først.
 - Pushe økt 2 til GitHub etter at Roger har sett lista.
