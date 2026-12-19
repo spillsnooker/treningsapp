@@ -28,9 +28,14 @@ Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 4
 - Spilleren ser status på øvelsen sin, men får ingen e-post når forslaget tas inn.
 - Fagansvarlig kan ennå ikke endre målene på øvelser som allerede ligger i banken, i appen.
 
+- Fagansvarlig (testkontoen fikk rollen midlertidig, godkjent av Roger): forslaget viste bilde, innsender og «vil stå som kilde». Tatt inn med målene 3/5/7 ble det nr. 13 i banken med «Forslag fra Test Testesen» og gule foreløpige mål. Spilleren så «Tatt inn i øvelsesbanken».
+- Ryddet etterpå: testøvelsen slettet i appen (bildet med), bankkopien nr. 13 og den midlertidige rollen fjernet. Databasen har 12 bankøvelser, 0 egne øvelser, 0 bilder og 0 roller.
+
+**Må gjøres av Roger før appen brukes**
+- Ingen har rollen fagansvarlig nå. Roger må få den når han har egen konto (én rad i `app_roles`, legges inn med hans godkjenning).
+
 **Gjenstår i økt 3**
-- Prøve skjermen for fagansvarlig innlogget. Krever at testkontoen får rollen midlertidig.
-- Rydde testdata, og pushe til GitHub etter at Roger har sett lista.
+- Pushe til GitHub etter at Roger har sett lista.
 
 ## Økt 2 – 19.12.2026
 **Gjort**
