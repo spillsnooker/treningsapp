@@ -83,6 +83,7 @@ export default function Toppliste() {
     trening: 'Treningsbreaks er egenrapporterte og kontrolleres ikke. Bare spillere som har sagt ja til navn, er med.',
     timer: 'Treningstimer ført i appen denne måneden. Bare spillere som har sagt ja til navn, er med.',
   }[fane]
+  const fotnoteMeg = 'Dine egne tall. Bare du ser dem her, uansett om du står med navn på listene.'
 
   const skjultSelv = utvalg !== 'meg' && fane !== 'turnering' && !profile.show_on_leaderboards
 
@@ -149,7 +150,7 @@ export default function Toppliste() {
       {skjultSelv && (
         <p className="kort svak liten">Du er ikke med på denne lista, fordi du har valgt å ikke stå med navn. Det kan du endre under <a href="#/profil">Profil</a>.</p>
       )}
-      <p className="svak liten">{fotnote}</p>
+      <p className="svak liten">{utvalg === 'meg' ? fotnoteMeg : fotnote}</p>
 
       {aktivitet && utvalg !== 'meg' && (
         <section className="kort stabel-tett" aria-labelledby="aktivitet">
