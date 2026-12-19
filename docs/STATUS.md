@@ -1,9 +1,28 @@
 # Status – treningsappen
 
-Sist oppdatert: 19.12.2026, etter økt 1.
+Sist oppdatert: 19.12.2026, økt 2 (ikke prøvd innlogget ennå).
 
 ## Kort fortalt
 Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Koden ligger på GitHub i spillsnooker/treningsapp.
+
+## Økt 2 – 19.12.2026
+**Gjort**
+- Migrasjon `20261219160000_okt2_rekorder_og_bank.sql`, **sendt til Supabase 19.12** etter godkjenning:
+  - De sju klubbene i koalisjonen og de 12 øvelsene i banken med mål per nivå (tegningene kommer i økt 3).
+  - Fem visninger med egne tall: `my_personal_records`, `my_record_break`, `my_milestones`, `my_training_totals`, `my_exercise_bests`. Alle kjører med spillerens egne rettigheter (security_invoker), så hver spiller ser bare sine egne. Besøkende uten konto får ikke lese dem.
+  - Kontrollert i Supabase etterpå: 7 klubber, 12 bankøvelser, 5 visninger med security_invoker, anon uten lesetilgang. Sjekken med to testkontoer: 17 av 17 OK.
+- 14 nye tester i `tests/db/okt2.test.ts`, 63 til sammen, alle grønne.
+- Skjermer: oppstart (navn, klubb, år, 13 år+, så synlighetsvalget uten forhåndsvalg), Hjem, Logg break, Trening (summer og siste økter), Treningsøkt (med klokke eller i etterkant, resultat per øvelse med «Beste hittil»), Profil (rekorder, milepæler, mine breaks, synlighetsbryter, navn og klubb, logg ut). Enkel navigasjon med `#/` i adressen. Inter ligger i appen, ikke hos Google.
+
+**Mine valg som bør bekreftes**
+- Milepæler 20, 30, 50, 70 og 100, der 100 er «første century».
+- Turneringsbreaks som venter teller ikke i rekordene før de er godkjent.
+- Skissen sier «Stord Snookerklubb». Riktig navn er «Stord Snooker», og det er brukt.
+- Menyen har bare Hjem, Trening og Profil til topplistene (økt 4) og turneringene (økt 6) kommer.
+
+**Gjenstår i økt 2**
+- Prøve skjermene innlogget. Stoppet 19.12 fordi Supabase svarte 429 (grensen for e-post er nådd). Den innebygde e-posten tåler bare noen få lenker i timen for hele prosjektet. Prøv igjen senere, eller sett opp Brevo først.
+- Pushe økt 2 til GitHub etter at Roger har sett lista.
 
 ## Gjort i økt 1
 - Dokumentene kopiert inn: `CLAUDE.md`, og i `docs/` kravspesifikasjonen, øvelsesbanken og statusnotatet fra 19.12.

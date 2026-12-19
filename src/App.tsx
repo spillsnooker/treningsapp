@@ -87,7 +87,7 @@ function Innlogging({ linkError }: { linkError: string | null }) {
       setStatus('error')
       setMessage(
         error.status === 429
-          ? 'Du har bedt om mange lenker på kort tid. Vent et minutt og prøv igjen.'
+          ? 'Det er sendt mange innloggingslenker på kort tid. Vent en stund, opptil en time, og prøv igjen.'
           : 'Vi fikk ikke sendt lenken. Sjekk e-postadressen og prøv igjen.',
       )
       return
