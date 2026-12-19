@@ -60,6 +60,14 @@ export default function Trening() {
         <a className="knapp" href="#/trening/okt?etterpaa">Før inn en økt i etterkant</a>
       </div>
 
+      <a className="kort rad radlenke" href="#/ovelser">
+        <span className="ovelse-tekst">
+          <strong>Øvelser</strong>
+          <span className="svak liten">Øvelsesbanken, dine egne og klubbens</span>
+        </span>
+        <span aria-hidden="true">›</span>
+      </a>
+
       <section aria-labelledby="siste">
         <h2 id="siste" className="etikett">Siste økter</h2>
         {okter.length === 0 && <p className="svak">Ingen økter ennå.</p>}

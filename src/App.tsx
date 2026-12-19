@@ -11,6 +11,10 @@ import LoggBreak from './screens/LoggBreak'
 import Trening from './screens/Trening'
 import Okt from './screens/Okt'
 import Profil from './screens/Profil'
+import Ovelser from './screens/Ovelser'
+import Ovelse from './screens/Ovelse'
+import NyOvelse from './screens/NyOvelse'
+import Forslag from './screens/Forslag'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
@@ -186,6 +190,8 @@ function Innlogget({ session }: { session: Session }) {
   const user = session.user
   const [profile, setProfile] = useState<Profile | null>(null)
   const [clubs, setClubs] = useState<Club[]>([])
+  const [isFagansvarlig, setIsFagansvarlig] = useState(false)
+  const [contactFor, setContactFor] = useState<string[]>([])
   const [feil, setFeil] = useState(false)
   const route = useRoute()
 
@@ -203,7 +209,14 @@ function Innlogget({ session }: { session: Session }) {
       if (error) return setFeil(true)
       setClubs(data as Club[])
     })
-  }, [reloadProfile])
+    // Roller og klubbkontaktverv. Spilleren ser bare sine egne (tilgangsregler i databasen).
+    supabase.from('app_roles').select('role').then(({ data }) => {
+      setIsFagansvarlig((data ?? []).some((r: { role: string }) => r.role === 'fagansvarlig' || r.role === 'admin'))
+    })
+    supabase.from('club_contacts').select('club_id').eq('user_id', user.id).then(({ data }) => {
+      setContactFor((data ?? []).map((r: { club_id: string }) => r.club_id))
+    })
+  }, [reloadProfile, user.id])
 
   if (feil) {
     return (
@@ -217,16 +230,26 @@ function Innlogget({ session }: { session: Session }) {
   if (!profileComplete(profile)) return <Oppstart profile={profile} clubs={clubs} onDone={reloadProfile} />
 
   const [path, query] = route.split('?')
+  const params = new URLSearchParams(query ?? '')
+  const ovelseMatch = path.match(/^\/ovelse\/([0-9a-f-]{36})(\/rediger)?$/)
   let skjerm
   let aktiv: 'hjem' | 'trening' | 'profil' = 'hjem'
   if (path === '/break') skjerm = <LoggBreak />
-  else if (path === '/trening/okt') { skjerm = <Okt etterpaa={query === 'etterpaa'} key={query ?? 'naa'} />; aktiv = 'trening' }
+  else if (path === '/trening/okt') {
+    skjerm = <Okt etterpaa={params.has('etterpaa')} ovelse={params.get('ovelse')} key={query ?? 'naa'} />
+    aktiv = 'trening'
+  }
   else if (path === '/trening') { skjerm = <Trening />; aktiv = 'trening' }
+  else if (path === '/ovelser') { skjerm = <Ovelser />; aktiv = 'trening' }
+  else if (path === '/ovelser/ny') { skjerm = <NyOvelse key="ny" />; aktiv = 'trening' }
+  else if (ovelseMatch && ovelseMatch[2]) { skjerm = <NyOvelse id={ovelseMatch[1]} key={`r-${ovelseMatch[1]}`} />; aktiv = 'trening' }
+  else if (ovelseMatch) { skjerm = <Ovelse id={ovelseMatch[1]} key={ovelseMatch[1]} />; aktiv = 'trening' }
+  else if (path === '/forslag') { skjerm = <Forslag />; aktiv = 'profil' }
   else if (path === '/profil') { skjerm = <Profil />; aktiv = 'profil' }
   else skjerm = <Hjem />
 
   return (
-    <AppContext.Provider value={{ user, profile, clubs, reloadProfile }}>
+    <AppContext.Provider value={{ user, profile, clubs, reloadProfile, isFagansvarlig, contactFor }}>
       <div className="ramme">
         <header className="appheader">
           <a href="#/" className="logo-lenke"><Logo /></a>

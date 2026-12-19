@@ -75,3 +75,10 @@ export function initials(name: string | null | undefined): string {
   const parts = name.trim().split(/\s+/)
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase()
 }
+
+/** Status for en øvelse som er sendt inn til øvelsesbanken. */
+export const STATUSTEKST: Record<string, string> = {
+  innsendt: 'Sendt inn som forslag',
+  tatt_inn: 'Tatt inn i øvelsesbanken',
+  ikke_tatt_inn: 'Ikke tatt inn i banken',
+}

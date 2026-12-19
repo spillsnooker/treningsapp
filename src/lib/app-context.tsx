@@ -8,6 +8,10 @@ export type AppData = {
   profile: Profile
   clubs: Club[]
   reloadProfile: () => Promise<void>
+  /** Fagansvarlig øvelser (eller administrator): ser innsendte forslag. */
+  isFagansvarlig: boolean
+  /** Klubbene spilleren er klubbkontakt for. */
+  contactFor: string[]
 }
 
 export const AppContext = createContext<AppData | null>(null)

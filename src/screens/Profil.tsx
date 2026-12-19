@@ -102,9 +102,17 @@ export default function Profil() {
         </ul>
       </section>
 
+      <FagansvarligLenke />
+
       <Innstillinger />
     </div>
   )
+}
+
+function FagansvarligLenke() {
+  const { isFagansvarlig } = useApp()
+  if (!isFagansvarlig) return null
+  return <a className="knapp" href="#/forslag">Innsendte forslag til øvelsesbanken</a>
 }
 
 function Innstillinger() {

@@ -38,12 +38,11 @@ function klokke(ms: number): string {
   return `${h}:${String(m).padStart(2, '0')}:${String(sek).padStart(2, '0')}`
 }
 
-export default function Okt({ etterpaa }: { etterpaa: boolean }) {
+export default function Okt({ etterpaa, ovelse }: { etterpaa: boolean; ovelse?: string | null }) {
   const { user, profile, clubs } = useApp()
   const [utkast, setUtkast] = useState<Utkast>(() => {
     const lagret = lesUtkast()
-    if (lagret && lagret.modus === (etterpaa ? 'etterpaa' : 'naa')) return lagret
-    return {
+    const start: Utkast = lagret && lagret.modus === (etterpaa ? 'etterpaa' : 'naa') ? lagret : {
       modus: etterpaa ? 'etterpaa' : 'naa',
       startet: Date.now(),
       dato: todayIso(),
@@ -51,6 +50,11 @@ export default function Okt({ etterpaa }: { etterpaa: boolean }) {
       klubb: profile.club_id ?? '',
       resultater: [],
     }
+    // «Start øvelsen» fra en øvelse: legg den til i økta hvis den ikke er der fra før
+    if (ovelse && !start.resultater.some((r) => r.exerciseId === ovelse)) {
+      return { ...start, resultater: [...start.resultater, { exerciseId: ovelse, score: '' }] }
+    }
+    return start
   })
   const [naa, setNaa] = useState(() => Date.now())
   const [ovelser, setOvelser] = useState<Exercise[]>([])
