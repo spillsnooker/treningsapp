@@ -21,6 +21,7 @@ type Rad = {
   merkeKlasse: string
   meg: boolean
   detalj?: string
+  erDetteDeg?: boolean
 }
 
 type Aktivitet = { hours: number; sessions: number; active_players: number; new_personal_records: number }
@@ -137,6 +138,7 @@ export default function Toppliste() {
               <span className="hvem">
                 <span className={r.anonym ? 'navn anonym' : 'navn'}>{r.navn}{r.meg && <span className="svak liten"> (deg)</span>}</span>
                 {(r.klubb || r.detalj) && <span className="svak liten">{[r.klubb, r.detalj].filter(Boolean).join(' · ')}</span>}
+                {r.erDetteDeg && <a className="liten" href="#/profil">Er dette deg?</a>}
               </span>
               <span className="verdi">
                 <span className="tall">{r.verdi}</span>
@@ -193,6 +195,7 @@ async function hentRader(h: Hent): Promise<Rad[]> {
       merke: r.source === 'cuescore' ? 'CueScore' : 'verifisert',
       merkeKlasse: 'filt',
       meg: r.is_me,
+      erDetteDeg: !r.named && !r.is_me && r.source === 'cuescore',
     }))
   }
 

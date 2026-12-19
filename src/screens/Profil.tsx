@@ -1,9 +1,9 @@
 // Profil (skisse 7): rekorder, milepæler, mine breaks og innstillinger.
-// Mål og CueScore-kobling kommer i økt 5 og 6.
+// Mål kommer i økt 6.
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { clubName, useApp } from '../lib/app-context'
-import { breakDate, initials } from '../lib/format'
+import { breakDate, initials, lesCueScoreId } from '../lib/format'
 import type { BreakRow, Milestone, PersonalRecords } from '../lib/types'
 
 const MILEPAELER = [20, 30, 50, 70, 100]
@@ -102,10 +102,81 @@ export default function Profil() {
         </ul>
       </section>
 
+      <CueScoreKobling onEndret={() => void hent()} />
+
       <FagansvarligLenke />
 
       <Innstillinger />
     </div>
+  )
+}
+
+type Kobling = { player_id: number; cuescore_name: string | null; breaks: number }
+
+function CueScoreKobling({ onEndret }: { onEndret: () => void }) {
+  const { profile } = useApp()
+  const [kobling, setKobling] = useState<Kobling | null | undefined>(undefined)
+  const [tekst, setTekst] = useState('')
+  const [melding, setMelding] = useState('')
+  const [feil, setFeil] = useState('')
+
+  const hent = useCallback(async () => {
+    const { data, error } = await supabase.rpc('my_cuescore_link')
+    setKobling(error ? null : ((data as Kobling[])[0] ?? null))
+  }, [])
+
+  // Hentes på nytt når navnet endres, fordi koblingen fjernes hvis navnet ikke lenger stemmer.
+  useEffect(() => { void hent() }, [hent, profile.display_name])
+
+  async function koble(e: FormEvent) {
+    e.preventDefault()
+    setFeil(''); setMelding('')
+    const id = lesCueScoreId(tekst)
+    if (!id) return setFeil('Lim inn adressen til profilen din i CueScore, eller bare tallet på slutten.')
+    const { data, error } = await supabase.rpc('link_cuescore_player', { p_player_id: id })
+    if (error) {
+      const kjent = ['P0002', '22023', '23505'].includes(error.code)
+      return setFeil(kjent ? error.message : 'Vi fikk ikke koblet profilen. Prøv igjen.')
+    }
+    setTekst('')
+    setMelding(data === 1 ? '1 turneringsbreak er lagt til.' : `${data} turneringsbreaks er lagt til.`)
+    await hent()
+    onEndret()
+  }
+
+  async function fjern() {
+    if (!window.confirm('Fjerne koblingen til CueScore? Breakene derfra vises da uten navn igjen.')) return
+    const { error } = await supabase.rpc('unlink_cuescore_player')
+    if (error) return setFeil('Vi fikk ikke fjernet koblingen. Prøv igjen.')
+    setMelding('Koblingen er fjernet.')
+    await hent()
+    onEndret()
+  }
+
+  if (kobling === undefined) return null
+
+  return (
+    <section aria-labelledby="cuescore" className="stabel">
+      <h2 id="cuescore" className="etikett">CueScore</h2>
+      {kobling ? (
+        <div className="kort stabel">
+          <p>Koblet til <strong>{kobling.cuescore_name ?? `spiller ${kobling.player_id}`}</strong> i CueScore. {kobling.breaks === 1 ? '1 turneringsbreak' : `${kobling.breaks} turneringsbreaks`} er hentet derfra.</p>
+          <p className="svak liten">Nye breaks fra norske turneringer i CueScore kommer automatisk, merket med kilden CueScore. Bytter du navn i appen så det ikke lenger stemmer med CueScore, fjernes koblingen.</p>
+          <button type="button" className="lenkeknapp" onClick={fjern}>Fjern koblingen</button>
+        </div>
+      ) : (
+        <form onSubmit={koble} className="skjema kort">
+          <p className="liten">Koble kontoen til profilen din i CueScore, så kommer turneringsbreakene dine fra 2026 og framover automatisk.</p>
+          <label htmlFor="cs-id">Adressen til profilen din i CueScore</label>
+          <input id="cs-id" value={tekst} onChange={(e) => setTekst(e.target.value)} inputMode="url" autoComplete="off"
+            placeholder="https://cuescore.com/player/Navn/1234567" aria-describedby="cs-hjelp" />
+          <p id="cs-hjelp" className="svak liten">Navnet ditt i appen ({profile.display_name}) må være likt navnet i CueScore. Profilen må ha spilt en norsk snookerturnering i 2026 eller senere.</p>
+          <button type="submit">Koble til CueScore</button>
+        </form>
+      )}
+      {feil && <p className="feil" role="alert">{feil}</p>}
+      <p role="status" className="liten">{melding}</p>
+    </section>
   )
 }
 

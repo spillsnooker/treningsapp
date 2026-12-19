@@ -1,6 +1,6 @@
 # Status – treningsappen
 
-Sist oppdatert: 19.12.2026, økt 4 (topplister i appen sendt til Supabase og prøvd innlogget).
+Sist oppdatert: 19.12.2026, økt 5 (henting fra CueScore i gang, kobling til CueScore-ID, månedsbrev bygd men ikke sendt).
 
 ## Kort fortalt
 Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Koden ligger på GitHub i spillsnooker/treningsapp.
@@ -115,6 +115,34 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - GitHub Pages med `app.spillsnooker.no`: publisering fra repoet og DNS hos domene.no.
 - Fra spesifikasjonen, men ikke i økt 1: innlogging med Google, eksport og sletting av konto (krever en Edge Function), automatisk sletting etter 24 måneder, de 12 øvelsene i banken (økt 3), lagring av bilder.
 
+## Økt 5 – 19.12.2026
+**Gjort**
+- **Henting fra CueScore** (migrasjon `20261219200000_okt5_cuescore.sql`). En planlagt jobb i databasen (pg_cron hvert minutt, nettkall med pg_net) henter NBFs kalender for sesongene 2025/26 og 2026/27, deretter hver turnering. Ingen nøkkel eller hemmelighet. Databasen gir aldri ut et nytt kall før det har gått 60 sekunder, i praksis blir det omtrent 2 minutter mellom kallene.
+  - Bare snookerturneringer fra 1.1.2026 som har status «Finished», gir breaks. Pool hoppes over. Hver turnering hentes én gang når den er ferdig. Kalenderen for inneværende sesong hentes på nytt én gang i døgnet. Startede turneringer som ikke er ferdige, sjekkes hver sjette time.
+  - Breakene lagres som verifisert, kilde CueScore, med lenke til kampen. Klubben fra CueScore vises når klubben ikke er i lista vår. Klubbene i lista får CueScore-ID automatisk når navnet er likt.
+  - Feil lagres per turnering (`fetch_error`) og prøves igjen etter seks timer. Kalenderfeil prøves igjen etter en time.
+  - Bryter: `update private.cuescore_state set enabled = false;` stopper all henting.
+- **Kobling til CueScore-ID:** under Profil limer spilleren inn adressen til profilen sin i CueScore. Godtas når navnet i appen er likt navnet i CueScore (store og små bokstaver og ekstra mellomrom teller ikke) og ingen annen konto har ID-en. Breakene blir da spillerens. Navnebytte som ikke stemmer, fjerner koblingen. Kolonnen kan ikke lenger skrives direkte. Administrator kan fjerne en kobling.
+- **«Er dette deg?»** ved anonyme CueScore-rader på topplista i appen, lenke til Profil.
+- **Månedsbrevet** (migrasjon `20261219201000_okt5_manedsbrev.sql` og `supabase/functions/_shared/manedsbrev.ts`): din måned i tall (timer, økter, høyeste break, ny rekord, milepæler), Norge samlet, topp 3 turneringsbreak, topp 3 treningsbreak og kudos for flest timer. Navn bare med ja til navn. Avmelding med ett klikk via hemmelig nøkkel per spiller (`unsubscribe_newsletter`). **Ikke sendt**, slik Roger bestemte.
+- 129 tester passerer (31 nye). Sjekken mot ekte Supabase etter push: 20 av 20 OK.
+
+**Sendt til Supabase 19.12** etter Rogers ja, med hentingen påslått. Første kall 17:13. Kalenderen for 2025/26 ga 122 turneringer. Hele første runde er anslått til 400–450 kall og rundt 15 timer.
+
+**Prøvd i appen 19.12 (testkontoen):** CueScore-delen under Profil vises. Ugyldig tekst og en ukjent ID gir riktig melding. En vellykket kobling er ikke prøvd i appen, bare i testene, fordi ingen snookerturnering var hentet ennå.
+
+**Gjenstår i økt 5**
+- Sjekk i morgen at første runde er ferdig: `select public.cuescore_status();` (krever administratorrolle) eller tellingene i `public.tournaments`. Se etter `fetch_error`.
+- Prøv en ekte kobling med en spiller som finnes i CueScore.
+- **Ved lansering, månedsbrevet:** velg e-posttjeneste, legg API-nøkkelen inn som hemmelighet i Supabase, lag Edge Function og planlagt jobb den 1. i måneden som bruker `newsletter_general` og `newsletter_recipients`, og lag siden `avmelding.html` på spillsnooker.no (kaller `unsubscribe_newsletter`).
+- «Er dette deg?» på spillsnooker.no venter til appen er lansert.
+- Varsel på e-post når hentingen feiler (driftskravet) er ikke laget. Feilene ligger i databasen.
+
+**Usikkert**
+- CueScore har ikke svart på sak 2233602 om jevnlige oppslag. Tempoet følger svaret fra august (1–2 minutter mellom kallene).
+- Navnekoblingen kan misbrukes av noen som gir seg et annet navn i appen. Roger har valgt dette bevisst.
+- Påmeldingsfristen for framtidige turneringer hentes bare første gang. Til påminnelsene i økt 6 må den hentes på nytt før fristen.
+
 ## Økt 4 – 19.12.2026
 **Gjort**
 - Migrasjon `20261219190000_okt4_topplister.sql`, **sendt til Supabase 19.12** etter godkjenning. Sjekken med to testkontoer: 17 av 17 OK. Den sjekker nå også at besøkende kan lese de nye visningene.
@@ -156,7 +184,7 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 1. **Spillere som har sagt nei til navn:** verifiserte turneringsbreaks vises uten navn («Spiller i <klubb>»). På treningslistene og timelista vises de ikke. Slik det er bygd.
 2. **Klubbtall i samlet aktivitet:** vises bare de månedene minst 3 spillere har vært aktive i klubben. Aktiv = minst én treningsøkt eller ett break den måneden. Lagt inn i visningen `activity_summary` og testet. Tallene for hele Norge vises alltid.
 3. **Sesong:** 1. august til 31. juli, skrevet «2026/27». Bekreftet.
-4. **CueScore-ID kan legges inn av hvem som helst:** løses i økt 5.
+4. **CueScore-ID:** løst i økt 5. Roger valgte at koblingen godtas automatisk når navnet i appen er likt navnet i CueScore (risiko: hvem som helst kan skrive inn et annet navn).
 5. **Høyeste break:** 155 (fri ball). Riktig.
 6. **Klubbdelte øvelser ved klubbytte:** ryddes i økt 3.
 7. **Varsel fra Security Advisor om visningene:** godtatt.

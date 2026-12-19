@@ -98,6 +98,13 @@ begin
   end;
 
   begin
+    update public.profiles set cuescore_player_id = 1 where id = a;
+    feil := feil + 1; rapport := rapport || E'\nFEIL A kan skrive CueScore-ID rett i profilen';
+  exception when insufficient_privilege then
+    ok := ok + 1; rapport := rapport || E'\nOK   A kan ikke skrive CueScore-ID rett i profilen';
+  end;
+
+  begin
     insert into public.app_roles (user_id, role) values (a, 'admin');
     feil := feil + 1; rapport := rapport || E'\nFEIL A gjorde seg til administrator';
   exception when insufficient_privilege then
@@ -136,6 +143,18 @@ begin
     ok := ok + 1; rapport := rapport || E'\nOK   besøkende kan lese de offentlige visningene';
   exception when others then
     feil := feil + 1; rapport := rapport || E'\nFEIL besøkende får ikke lese visningene: ' || sqlerrm;
+  end;
+  begin
+    perform public.cuescore_next_task();
+    feil := feil + 1; rapport := rapport || E'\nFEIL besøkende kan styre CueScore-hentingen';
+  exception when insufficient_privilege then
+    ok := ok + 1; rapport := rapport || E'\nOK   besøkende kan ikke styre CueScore-hentingen';
+  end;
+  begin
+    perform 1 from public.newsletter_recipients(current_date);
+    feil := feil + 1; rapport := rapport || E'\nFEIL besøkende kan lese mottakerne av månedsbrevet';
+  exception when insufficient_privilege then
+    ok := ok + 1; rapport := rapport || E'\nOK   besøkende kan ikke lese mottakerne av månedsbrevet';
   end;
   execute 'reset role';
 

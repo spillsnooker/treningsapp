@@ -48,3 +48,13 @@ grant usage on schema storage to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects to authenticated;
 grant select on storage.buckets to anon, authenticated;
 grant execute on function storage.foldername(text) to anon, authenticated;
+
+-- pg_net (nettkall fra databasen). I testene svarer ingen: kallene legges i en kø,
+-- og testen legger selv inn svaret i net._http_response.
+create schema net;
+create table net.http_request_queue (id bigserial primary key, url text, headers jsonb);
+create table net._http_response (id bigint primary key, status_code int, content text,
+                                 timed_out boolean default false, error_msg text, created timestamptz default now());
+create function net.http_get(url text, params jsonb default '{}', headers jsonb default '{}',
+                             timeout_milliseconds int default 5000) returns bigint
+language sql as $$ insert into net.http_request_queue (url, headers) values (url, headers) returning id $$;

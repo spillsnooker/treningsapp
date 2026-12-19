@@ -94,3 +94,9 @@ export function sesong(iso = todayIso()): string {
   const start = Number(iso.slice(5, 7)) >= 8 ? aar : aar - 1
   return `${start}/${String((start + 1) % 100).padStart(2, '0')}`
 }
+
+/** Leser spiller-ID fra et tall eller fra adressen til profilen i CueScore (…/player/Navn/1006446). */
+export function lesCueScoreId(tekst: string): number | null {
+  const m = tekst.trim().match(/(\d{3,12})\/?$/)
+  return m ? Number(m[1]) : null
+}
