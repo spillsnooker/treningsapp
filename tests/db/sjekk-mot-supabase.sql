@@ -130,6 +130,9 @@ begin
   begin
     perform 1 from public.activity_summary;
     perform 1 from public.leaderboard_tournament_breaks;
+    perform 1 from public.leaderboard_tournament_best;
+    perform 1 from public.leaderboard_training_best;
+    perform 1 from public.leaderboard_training_hours;
     ok := ok + 1; rapport := rapport || E'\nOK   besøkende kan lese de offentlige visningene';
   exception when others then
     feil := feil + 1; rapport := rapport || E'\nFEIL besøkende får ikke lese visningene: ' || sqlerrm;
