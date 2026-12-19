@@ -56,9 +56,9 @@ describe('Tegninger i banken', () => {
     expect(per[8].reds).toBe(6)
     expect(per[9].reds).toBe(10)
     for (const n of [10, 11, 12]) expect(per[n].reds).toBe(15)
-    expect(per[11].forelopig).toBe(true)
-    expect(per[12].forelopig).toBe(true)
-    expect(per[10].forelopig).toBeNull()
+    for (const n of [10, 11, 12]) expect(per[n].forelopig).toBeNull()
+    expect(per[11].total).toBe(15 + 6 + 1)
+    expect(per[12].total).toBe(15 + 6 + 1)
   })
 
   it('alle kulene ligger på bordet', async () => {
