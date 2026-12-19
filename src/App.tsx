@@ -18,6 +18,8 @@ import Forslag from './screens/Forslag'
 import Toppliste from './screens/Toppliste'
 import Mal from './screens/Mal'
 import Turneringer from './screens/Turneringer'
+import Personvern from './screens/Personvern'
+import Hjelp from './screens/Hjelp'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
@@ -75,7 +77,21 @@ export default function App() {
   }, [])
 
   if (loading) return <main className="side"><p>Laster …</p></main>
-  return session ? <Innlogget session={session} /> : <Innlogging linkError={linkError} />
+  return session ? <Innlogget session={session} /> : <Utlogget linkError={linkError} />
+}
+
+// Personvern og spørsmål og svar kan leses uten å logge inn.
+function Utlogget({ linkError }: { linkError: string | null }) {
+  const route = useRoute()
+  if (route === '/personvern' || route === '/hjelp') {
+    return (
+      <main className="side">
+        <p><a href="#/">← Til innloggingen</a></p>
+        {route === '/personvern' ? <Personvern /> : <Hjelp />}
+      </main>
+    )
+  }
+  return <Innlogging linkError={linkError} />
 }
 
 // Innlogging med kode på e-post. Spilleren skriver inn e-postadressen, får en kode på 8 siffer
@@ -184,7 +200,7 @@ function Innlogging({ linkError }: { linkError: string | null }) {
       <p role="status" aria-live="polite" className={status === 'error' ? 'feil' : undefined}>
         {message}
       </p>
-      <p className="liten">Du må være 13 år eller eldre for å lage konto.</p>
+      <p className="liten">Du må være 13 år eller eldre for å lage konto. <a href="#/personvern">Personvern</a> · <a href="#/hjelp">Spørsmål og svar</a></p>
     </main>
   )
 }
@@ -200,7 +216,7 @@ function Innlogget({ session }: { session: Session }) {
 
   const reloadProfile = useCallback(async () => {
     const { data, error } = await supabase.from('profiles')
-      .select('id, display_name, club_id, years_played, show_on_leaderboards, visibility_chosen_at, age_confirmed_at')
+      .select('id, display_name, club_id, years_played, show_on_leaderboards, visibility_chosen_at, age_confirmed_at, newsletter')
       .eq('id', user.id).single()
     if (error) return setFeil(true)
     setProfile(data as Profile)
@@ -208,6 +224,7 @@ function Innlogget({ session }: { session: Session }) {
 
   useEffect(() => {
     void reloadProfile()
+    void supabase.rpc('touch_last_active')
     supabase.from('clubs').select('id, name').order('name').then(({ data, error }) => {
       if (error) return setFeil(true)
       setClubs(data as Club[])
@@ -251,6 +268,8 @@ function Innlogget({ session }: { session: Session }) {
   else if (path === '/toppliste') { skjerm = <Toppliste />; aktiv = 'toppliste' }
   else if (path === '/mal') { skjerm = <Mal />; aktiv = 'hjem' }
   else if (path === '/turneringer') { skjerm = <Turneringer />; aktiv = 'hjem' }
+  else if (path === '/personvern') { skjerm = <Personvern />; aktiv = 'profil' }
+  else if (path === '/hjelp') { skjerm = <Hjelp />; aktiv = 'profil' }
   else if (path === '/profil') { skjerm = <Profil />; aktiv = 'profil' }
   else skjerm = <Hjem />
 
@@ -259,7 +278,10 @@ function Innlogget({ session }: { session: Session }) {
       <div className="ramme">
         <header className="appheader">
           <a href="#/" className="logo-lenke"><Logo /></a>
-          <a href="#/profil" className="avatar" aria-label="Profil">{initials(profile.display_name)}</a>
+          <span className="rad">
+            <a href="#/hjelp" className="hjelpknapp" aria-label="Spørsmål og svar">?</a>
+            <a href="#/profil" className="avatar" aria-label="Profil">{initials(profile.display_name)}</a>
+          </span>
         </header>
         <main className="innhold">{skjerm}</main>
         <nav className="meny" aria-label="Hovedmeny">

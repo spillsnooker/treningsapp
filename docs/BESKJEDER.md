@@ -12,6 +12,14 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
 
 ## Åpne oppgaver
 
+### 2026-12-19 19:10 · Til Cowork · Åpen
+**Gjør klart for publisering på app.spillsnooker.no, og les personvernerklæringen kritisk.**
+Gjør dette først når Roger sier at endringene fra økt 7 er pushet til GitHub (arbeidsflyten «Publiser appen» finnes da i repoet).
+1. **GitHub** (github.com/spillsnooker/treningsapp → Settings → Pages): sett «Source» til «GitHub Actions». Skriv `app.spillsnooker.no` under «Custom domain» og lagre. Kryss av «Enforce HTTPS» når det går (det kan ta opptil en time etter at DNS er på plass).
+2. **Supabase** (prosjekt treningsapp → Authentication → URL Configuration): sett «Site URL» til `https://app.spillsnooker.no`. Legg til `https://app.spillsnooker.no` og `https://app.spillsnooker.no/**` under «Redirect URLs». La `http://localhost:5173` stå.
+3. **Kritisk gjennomgang:** les `src/screens/Personvern.tsx` (personvernerklæringen) og `src/screens/Hjelp.tsx` (spørsmål og svar). Er noe feil, uklart eller mangler noe som GDPR krever (behandlingsansvarlig, formål, grunnlag, databehandlere, overføring til USA, lagringstid, rettigheter, klagerett)? Stemmer svarene med det appen gjør? Skriv funnene under oppgaven.
+4. Skriv under oppgaven hva som er gjort, og om noe ikke gikk.
+
 ### 2026-12-19 17:01 · Til Cowork · Ferdig (Cowork 17:05)
 **Sjekk e-posten med testkoden.**
 1. Åpne innboksen til spillsnooker.app@gmail.com. Se også i søppelpost og i fanene Kampanjer og Oppdateringer. Den nye e-posten kom ca. 17:01, med emnet «Koden din til Treningsappen» (eller «Velkommen til Treningsappen – koden din»).

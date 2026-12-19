@@ -200,6 +200,12 @@ function Innstillinger() {
     if (!error) await reloadProfile()
   }
 
+  async function settBrev(ja: boolean) {
+    const { error } = await supabase.from('profiles').update({ newsletter: ja }).eq('id', profile.id)
+    setMelding(error ? 'Vi fikk ikke lagret valget. Prøv igjen.' : ja ? 'Du får månedsbrevet.' : 'Du får ikke lenger månedsbrevet.')
+    if (!error) await reloadProfile()
+  }
+
   async function settSynlighet(ja: boolean) {
     const { error } = await supabase.from('profiles').update({ show_on_leaderboards: ja, visibility_chosen_at: new Date().toISOString() }).eq('id', profile.id)
     setMelding(error ? 'Vi fikk ikke lagret valget. Prøv igjen.' : ja ? 'Du vises nå med navn på topplistene.' : 'Du vises ikke lenger med navn på topplistene.')
@@ -231,8 +237,74 @@ function Innstillinger() {
         <button type="submit">Lagre endringer</button>
       </form>
 
+      <div className="kort">
+        <div className="rad">
+          <span>Månedsbrev på e-post</span>
+          <button type="button" role="switch" aria-checked={profile.newsletter !== false} aria-label="Månedsbrev på e-post"
+            className={profile.newsletter !== false ? 'bryter paa' : 'bryter'} onClick={() => settBrev(profile.newsletter === false)}>
+          </button>
+        </div>
+        <p className="svak liten">Din måned i tall, den første i hver måned.</p>
+      </div>
+
       <p role="status" className="liten">{melding}</p>
       <button type="button" onClick={() => supabase.auth.signOut()}>Logg ut</button>
+
+      <MineData />
+      <p className="liten"><a href="#/personvern">Personvern</a> · <a href="#/hjelp">Spørsmål og svar</a></p>
+    </section>
+  )
+}
+
+function MineData() {
+  const { user } = useApp()
+  const [bekreft, setBekreft] = useState('')
+  const [apen, setApen] = useState(false)
+  const [status, setStatus] = useState('')
+
+  async function lastNed() {
+    setStatus('')
+    const { data, error } = await supabase.rpc('export_my_data')
+    if (error) return setStatus('Vi fikk ikke hentet dataene. Prøv igjen.')
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `treningsappen-mine-data-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function slett(e: FormEvent) {
+    e.preventDefault()
+    if (bekreft.trim().toUpperCase() !== 'SLETT') return setStatus('Skriv SLETT for å bekrefte.')
+    setStatus('Sletter …')
+    // Bildene først: Supabase tillater ikke sletting av filer fra databasen.
+    const { data: filer } = await supabase.storage.from('ovelsesbilder').list(user.id, { limit: 1000 })
+    if (filer?.length) {
+      const { error } = await supabase.storage.from('ovelsesbilder').remove(filer.map((f) => `${user.id}/${f.name}`))
+      if (error) return setStatus('Vi fikk ikke slettet bildene dine. Ingenting er slettet. Prøv igjen.')
+    }
+    const { error } = await supabase.rpc('delete_my_account')
+    if (error) return setStatus('Vi fikk ikke slettet kontoen. Prøv igjen, eller send e-post til spillsnooker.app@gmail.com.')
+    await supabase.auth.signOut()
+  }
+
+  return (
+    <section aria-labelledby="data" className="stabel">
+      <h2 id="data" className="etikett">Dataene dine</h2>
+      <button type="button" onClick={lastNed}>Last ned dataene mine</button>
+      {!apen
+        ? <button type="button" className="lenkeknapp" onClick={() => setApen(true)}>Slett kontoen</button>
+        : (
+          <form onSubmit={slett} className="skjema kort fare">
+            <p>Alt om deg slettes med en gang og kan ikke hentes tilbake: profil, breaks, økter, øvelser, bilder, mål og påminnelser. Turneringsbreaks fra CueScore blir stående uten navn.</p>
+            <label htmlFor="slett-bekreft">Skriv SLETT for å bekrefte</label>
+            <input id="slett-bekreft" value={bekreft} onChange={(e) => setBekreft(e.target.value)} autoComplete="off" />
+            <button type="submit" className="fareknapp">Slett kontoen for godt</button>
+            <button type="button" className="lenkeknapp" onClick={() => { setApen(false); setBekreft(''); setStatus('') }}>Avbryt</button>
+          </form>
+        )}
+      <p role="status" className="liten">{status}</p>
     </section>
   )
 }

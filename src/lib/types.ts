@@ -8,6 +8,7 @@ export type Profile = {
   show_on_leaderboards: boolean | null
   visibility_chosen_at: string | null
   age_confirmed_at: string | null
+  newsletter?: boolean
 }
 
 export type Club = { id: string; name: string }

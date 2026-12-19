@@ -1,6 +1,6 @@
 # Status – treningsappen
 
-Sist oppdatert: 19.12.2026, økt 6 (mål, turneringskalender og påminnelser sendt til Supabase og prøvd).
+Sist oppdatert: 19.12.2026, økt 7 (personvern, spørsmål og svar, eksport og sletting, publisering forberedt).
 
 ## Kort fortalt
 Database, tilgangsregler, offentlige visninger, innlogging med engangslenke og 49 tester er laget. **Migrasjonene er sendt til Supabase 19.12.2026** etter at Roger godkjente prøvekjøringen, og sjekket med to testkontoer i den ekte databasen (17 av 17 OK). Koden ligger på GitHub i spillsnooker/treningsapp.
@@ -114,6 +114,27 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 - Brevo som SMTP for innloggingslenker. Supabase sin innebygde e-post tåler bare et par e-poster i timen og er ikke til bruk med ekte spillere.
 - GitHub Pages med `app.spillsnooker.no`: publisering fra repoet og DNS hos domene.no.
 - Fra spesifikasjonen, men ikke i økt 1: innlogging med Google, eksport og sletting av konto (krever en Edge Function), automatisk sletting etter 24 måneder, de 12 øvelsene i banken (økt 3), lagring av bilder.
+
+## Økt 7 – 19.12.2026
+**Gjort**
+- **Eksport og sletting, selvbetjent** (migrasjon `20261219220000_okt7_personvern.sql`): «Last ned dataene mine» gir en JSON-fil med alt om spilleren. «Slett kontoen» (skriv SLETT) sletter bildene, deretter kontoen og alt som hører til. CueScore-breaks blir stående uten navn. Navnet fjernes fra øvelser som er tatt inn i banken.
+- **Sletting etter 24 måneder uten bruk:** appen registrerer bruk (høyst én gang i timen). Jobb hver natt kl. 03.17 sletter kontoer som har vært ubrukt i 24 måneder **og** fikk varsel minst 30 dager før. Varslene sendes fra lansering (`inactive_accounts_to_warn`, `mark_inactivity_warned`). Til da slettes ingenting.
+- **Personvernerklæring** i appen (`#/personvern`), og **spørsmål og svar** med søk (`#/hjelp`, alle de 12 spørsmålene). Begge kan leses uten å logge inn, og «?» øverst gir ett trykk dit fra alle skjermer.
+- **Månedsbrev av/på** under Profil → Innstillinger.
+- **Publisering:** arbeidsflyt `.github/workflows/publiser.yml` (lint, tester, bygg, GitHub Pages ved hver push til main), `public/CNAME` = app.spillsnooker.no, `.env.production` med bare offentlige verdier, manifest og ikoner (rød ball på filt) så appen kan legges på hjemskjermen.
+- 147 tester passerer.
+
+**Mobiltest i nettleseren (375 piksler bred, 19.12):** alle 12 skjermene uten vannrett rulling og uten feil. Sletteskjemaet åpner riktig (ikke sendt). Ikke testet på ekte telefoner.
+
+**Gjenstår før lansering**
+- Roger: DNS hos domene.no: CNAME `app` → `spillsnooker.github.io`.
+- Cowork (oppgave i BESKJEDER): GitHub Pages med eget domene, Supabase URL-er, kritisk lesing av personvernerklæringen.
+- Roger: lese personvernerklæringen. Den er et utkast, ikke juridisk vurdert.
+- Test på ekte iPhone og Android: logg inn med kode, legg på hjemskjermen, logg break og økt.
+- E-posttjeneste for månedsbrev, påminnelser og varsel om sletting. Deretter Edge Function og planlagte jobber for utsending, og `avmelding.html` på spillsnooker.no.
+- Personvernerklæring også på spillsnooker.no (krav i spesifikasjonen). Nettsiden endres bare når Roger ber om det.
+- Varsel på telefonen (push) er ikke laget.
+- Lansering på spillsnooker.no: fjern `noindex` i topplister.html, sitemap, lenke fra forsiden.
 
 ## Økt 6 – 19.12.2026
 **Gjort** (migrasjon `20261219210000_okt6_mal_og_paminnelser.sql`, sendt til Supabase 19.12 etter Rogers ja)

@@ -8,7 +8,8 @@ create role service_role nologin noinherit bypassrls;
 create schema auth;
 create table auth.users (
   id    uuid primary key default gen_random_uuid(),
-  email text unique
+  email text unique,
+  created_at timestamptz default now()
 );
 
 create function auth.uid() returns uuid language sql stable as $$
