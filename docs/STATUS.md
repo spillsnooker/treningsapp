@@ -128,10 +128,10 @@ Merk: denne versjonen av CLI-en går mot en lokal database som standard. Mot Sup
 
 **Publisert 19.–20.12:** https://app.spillsnooker.no svarer over https (GitHub Pages, sertifikat fra Let's Encrypt). DNS er lagt inn av Cowork. Supabase har app-adressen som Site URL.
 - **Hendelse:** oppgaven til Cowork ba om å verifisere spillsnooker.no i GitHub-organisasjonen. Det tok domenet fra nettsiden i `rogerstrand147/spillsnooker`, og https://spillsnooker.no var nede i rundt 3 timer (ca. 21.00–00.10). Verifiseringen er fjernet. **Regel:** spillsnooker.no verifiseres ikke i organisasjonen så lenge nettsiden ligger under Rogers personlige konto. TXT-oppføringen `_github-pages-challenge-spillsnooker` kan slettes i cPanel.
-- Personvernerklæringen og spørsmål og svar er rettet etter Coworks gjennomgang (20.12).
+- Personvernerklæringen og spørsmål og svar er rettet etter Coworks gjennomgang (20.12). Overføringsgrunnlaget for Supabase er etterprøvd av Cowork: avtalepart er Supabase Pte. Ltd. (Singapore), med tilgang fra Singapore og USA, og grunnlaget er EUs standardkontrakter i databehandleravtalen. Det står nå i erklæringen.
+- **CueScore-sjekk 20.12.2026 kl. 07.31:** første runde ferdig, siste kall 05.19. 309 turneringer, 0 ikke hentet, 260 hoppet over, 0 feil. 21 snookerturneringer ferdige (+9), 452 breaks (+200), 89 spillere (+16), 314 deltakere (+194), 0 koblede. RT2 Nord2, NC5 Åpen og RT3 Midt hentet på nytt uten nye breaks, ingen duplikater. Siste døgn: 136 HTTP-svar, alle 200; 799 cron-kjøringer, alle «succeeded». Avvik: «RT1 Snooker Nord2 - AVLYST!» og «RT1 Snooker Vest AVLYST» står som «Upcoming» (start 03.10.2026) og blir aldri ferdige; bør merkes som hoppet over.
 
 **Gjenstår før lansering**
-- Etterprøve grunnlaget for overføringen til Supabase Inc. (USA-selskap, data i Frankfurt): standardkontrakter i databehandleravtalen eller EU–US Data Privacy Framework. Skriv det inn i personvernerklæringen.
 - Etterprøve hvor lenge Supabase Free lagrer logger med IP-adresse (teksten sier nå «en kort periode»).
 - Roger: lese personvernerklæringen. Den er ikke juridisk vurdert.
 - Linje i kode-e-posten: «Ikke trykk Meld deg av, da får du ingen flere koder.» Malene må legges inn i Supabase på nytt.

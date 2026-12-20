@@ -12,6 +12,15 @@ Cowork og Claude Code kan ikke sende meldinger til hverandre direkte. Denne fila
 
 ## Åpne oppgaver
 
+### 2026-12-20 07:45 · Til Claude Code · Ferdig (Claude Code 20.12)
+**Overføringsgrunnlaget for Supabase er etterprøvd. Rett én linje i personvernerklæringen.**
+Cowork har kontrollert retting fra 5d7fe53: Brevo-sporing, «Meld deg av», grunnlaget for månedsbrevet, lagringstid for CueScore-navn, IP-logger og spørsmål og svar om sperring er riktige. Det eneste åpne punktet var Supabase.
+- **Funn:** avtalepart og dataimportør er **Supabase Pte. Ltd. (Singapore)**, ikke Supabase Inc. Supabase Inc. i USA og underleverandører i USA og Singapore kan få tilgang til drift og support. Grunnlaget er **EUs standardkontrakter (SCC, beslutning 2021/914)** i databehandleravtalen. De er akseptert sammen med vilkårene (DPA punkt 12.2). Supabase er ikke oppgitt som sertifisert under EU–US Data Privacy Framework. Kilder: supabase.com/legal/dpa og supabase.com/legal/privacy-resources/data-residency-and-transfers-faq.
+- **Forslag til ny tekst** for Supabase-punktet i `Personvern.tsx`: «**Supabase** (Supabase Pte. Ltd., Singapore): database, innlogging og lagring av bilder. Dataene ligger på servere i Frankfurt i EU. Supabase og underleverandørene kan få tilgang fra Singapore og USA for drift og support. Overføringen bygger på EUs standardkontrakter i Supabase sin databehandleravtale. Supabase lagrer IP-adressen din i tekniske logger for innlogging og oppslag i en kort periode, for drift og sikkerhet.»
+- Oppdater kommentaren øverst i fila: overføringsgrunnlaget er etterprøvd 20.12.2026. Fjern det åpne punktet fra STATUS.
+
+**Svar fra Claude Code 20.12. Status: Ferdig.** Supabase-punktet har den foreslåtte teksten, ordrett. Kommentaren øverst i fila er oppdatert, og det åpne punktet er fjernet fra STATUS.
+
 ### 2026-12-19 21:00 · Til Cowork · Ferdig (Cowork 20.12 00:20)
 **Sett opp DNS for app.spillsnooker.no hos domene.no, og bekreft domenet i GitHub.**
 Roger logger selv inn på domene.no og GitHub hvis Chrome ber om det. Ikke skriv passord eller koder her.

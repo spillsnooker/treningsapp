@@ -1,6 +1,6 @@
 // Personvernerklæring. Vises både for innloggede og for den som ikke er logget inn.
 // Teksten skal stemme med det appen faktisk gjør. Endres appen, endres teksten.
-// Sist gjennomgått: 20.12.2026 (rettet etter Coworks gjennomgang; overføringsgrunnlaget for Supabase må etterprøves).
+// Sist gjennomgått: 20.12.2026. Overføringsgrunnlaget for Supabase er etterprøvd 20.12.2026 (DPA med EUs standardkontrakter, 2021/914).
 
 export const KONTAKT = 'spillsnooker.app@gmail.com'
 
@@ -44,7 +44,7 @@ export default function Personvern() {
 
       <h2>Hvem som behandler dataene for oss</h2>
       <ul>
-        <li><strong>Supabase</strong>: database, innlogging og lagring av bilder. Dataene ligger på servere i Frankfurt i EU. Supabase lagrer IP-adressen din i tekniske logger for innlogging og oppslag i en kort periode, for drift og sikkerhet.</li>
+        <li><strong>Supabase</strong> (Supabase Pte. Ltd., Singapore): database, innlogging og lagring av bilder. Dataene ligger på servere i Frankfurt i EU. Supabase og underleverandørene kan få tilgang fra Singapore og USA for drift og support. Overføringen bygger på EUs standardkontrakter i Supabase sin databehandleravtale. Supabase lagrer IP-adressen din i tekniske logger for innlogging og oppslag i en kort periode, for drift og sikkerhet.</li>
         <li><strong>Brevo</strong> (Frankrike): sender e-posten med innloggingskode. Brevo legger inn et usynlig bilde som registrerer om e-posten blir åpnet, og en «Meld deg av»-lenke. Når e-posten åpnes, kan Brevo se tidspunktet og IP-adressen din. Vi bruker ikke dette til noe.</li>
         <li><strong>GitHub</strong> (USA): leverer filene appen består av. GitHub ser IP-adressen din når appen lastes, men ingen data du legger inn i appen. Overføringen bygger på EUs rammeverk for personvern mellom EU og USA.</li>
       </ul>
